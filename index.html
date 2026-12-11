@@ -803,6 +803,8 @@
                 { slots: 4, level: 'intermediate', events: [{ dur: 1.5, rest: false }, { dur: 0.5, rest: false }, { dur: 2, rest: false }] },
                 { slots: 4, level: 'intermediate', events: [{ dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }] },
                 { slots: 4, level: 'intermediate', events: [{ dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 1, rest: false }, { dur: 1, rest: false, tie: true }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false, tie: true }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
                 { slots: 4, level: 'advanced',     events: [{ dur: 0.25, rest: false }, { dur: 0.25, rest: false }, { dur: 0.25, rest: false }, { dur: 0.25, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }] },
                 { slots: 4, level: 'advanced',     events: [{ dur: 0.5, rest: false }, { dur: 0.25, rest: false }, { dur: 0.25, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: true }, { dur: 0.5, rest: false }, { dur: 1, rest: false }] }
             ],
@@ -813,6 +815,7 @@
                 { slots: 4, level: 'basic',        events: [{ dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
                 { slots: 4, level: 'intermediate', events: [{ dur: 1.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }] },
                 { slots: 4, level: 'intermediate', events: [{ dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 1, rest: false }, { dur: 1, rest: false, tie: true }, { dur: 1, rest: false }] },
                 { slots: 4, level: 'advanced',     events: [{ dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }] }
             ],
             '6/8': [
@@ -822,6 +825,7 @@
                 { slots: 6, level: 'basic',        events: [{ dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }] },
                 { slots: 6, level: 'intermediate', events: [{ dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }] },
                 { slots: 6, level: 'intermediate', events: [{ dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }] },
+                { slots: 6, level: 'intermediate', events: [{ dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false, tie: true }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }] },
                 { slots: 6, level: 'advanced',     events: [{ dur: 0.75, rest: false }, { dur: 0.25, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }] }
             ],
             '2/2': [
@@ -830,6 +834,7 @@
                 { slots: 4, level: 'basic',        events: [{ dur: 2, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
                 { slots: 4, level: 'intermediate', events: [{ dur: 3, rest: false }, { dur: 1, rest: false }] },
                 { slots: 4, level: 'intermediate', events: [{ dur: 1, rest: false }, { dur: 2, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 1, rest: false }, { dur: 1, rest: false, tie: true }, { dur: 2, rest: false }] },
                 { slots: 4, level: 'advanced',     events: [{ dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 2, rest: false }] }
             ],
             '6/4': [
@@ -837,6 +842,7 @@
                 { slots: 6, level: 'basic',        events: [{ dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 3, rest: false }] },
                 { slots: 6, level: 'basic',        events: [{ dur: 3, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
                 { slots: 6, level: 'intermediate', events: [{ dur: 2, rest: false }, { dur: 1, rest: false }, { dur: 2, rest: false }, { dur: 1, rest: false }] },
+                { slots: 6, level: 'intermediate', events: [{ dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false, tie: true }, { dur: 1, rest: false }, { dur: 2, rest: false }] },
                 { slots: 6, level: 'advanced',     events: [{ dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 3, rest: false }] }
             ]
         };
@@ -1567,11 +1573,14 @@
                     const totalDur = barObj.events.reduce((acc, ev) => acc + ev.dur, 0);
                     let evX = barStartX + 16;
                     const usableW = barWidth - 26;
+                    const noteCenters = [];
 
-                    barObj.events.forEach(ev => {
+                    barObj.events.forEach((ev, evIdx) => {
                         const slotW = (ev.dur / totalDur) * usableW;
                         const isDotted = Math.abs(ev.dur - 3) < 0.01 || Math.abs(ev.dur - 1.5) < 0.01 || Math.abs(ev.dur - 0.75) < 0.01;
                         const baseDur = isDotted ? ev.dur / 1.5 : ev.dur;
+                        const headX = evX + 6;
+                        noteCenters.push({ x: headX, y: yLine, isRest: Boolean(ev.rest), tie: Boolean(ev.tie) });
 
                         if (ev.rest) {
                             svg += `<text x="${evX + 6}" y="${yLine + 5}" fill="#94a3b8" font-family="serif" font-size="18" font-weight="bold">𝄽</text>`;
@@ -1580,7 +1589,7 @@
                             const hasStem = baseDur < 4;
                             const flags = baseDur === 0.5 ? 1 : (baseDur === 0.25 ? 2 : 0);
 
-                            svg += `<ellipse cx="${evX + 6}" cy="${yLine}" rx="6.2" ry="4.5" transform="rotate(-18 ${evX + 6} ${yLine})" fill="${isOpenHead ? 'none' : '#f8fafc'}" stroke="#f8fafc" stroke-width="1.8"/>`;
+                            svg += `<ellipse cx="${headX}" cy="${yLine}" rx="6.2" ry="4.5" transform="rotate(-18 ${headX} ${yLine})" fill="${isOpenHead ? 'none' : '#f8fafc'}" stroke="#f8fafc" stroke-width="1.8"/>`;
 
                             if (hasStem) {
                                 svg += `<line x1="${evX + 11.5}" y1="${yLine}" x2="${evX + 11.5}" y2="${yLine - 27}" stroke="#f8fafc" stroke-width="1.7"/>`;
@@ -1596,6 +1605,19 @@
                             }
                         }
                         evX += slotW;
+                    });
+
+                    // Desenha arcos de ligadura (tie) entre notas consecutivas no compasso
+                    noteCenters.forEach((pt, idx) => {
+                        if (pt.tie && !pt.isRest && idx + 1 < noteCenters.length && !noteCenters[idx + 1].isRest) {
+                            const nextPt = noteCenters[idx + 1];
+                            const x1 = pt.x + 2;
+                            const x2 = nextPt.x - 2;
+                            const yBase = pt.y + 7;
+                            const ctrlX = (x1 + x2) / 2;
+                            const ctrlY = yBase + 9;
+                            svg += `<path d="M ${x1} ${yBase} Q ${ctrlX} ${ctrlY} ${x2} ${yBase}" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round"/>`;
+                        }
                     });
 
                     // Barra de compasso final
@@ -1781,10 +1803,12 @@
 
                 // Eventos rítmicos
                 let barCursor = 0;
+                let skipNextAttack = false;
                 barObj.events.forEach((ev, evIdx) => {
-                    if (!ev.rest) {
+                    if (!ev.rest && !skipNextAttack) {
                         audio.playRhythmHit(offset + barCursor, evIdx === 0);
                     }
+                    skipNextAttack = Boolean(!ev.rest && ev.tie);
                     barCursor += ev.dur * secPerQuarter;
                 });
 
