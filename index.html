@@ -8,31 +8,207 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="StudioEar">
     <meta name="mobile-web-app-capable" content="yes">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M336 144v168.5c-11.2-6.5-24.8-10.5-40-10.5-39.8 0-72 25.1-72 56s32.2 56 72 56 72-25.1 72-56V208l80-20v-64l-112 20z' fill='%23ffffff'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M336 144v168.5c-11.2-6.5-24.8-10.5-40-10.5-39.8 0-72 25.1-72 56s32.2 56 72 56 72-25.1 72-56V208l80-20v-64l-112 20z' fill='%23ffffff'/%3E%3C/svg%3E">
     <title>StudioEar PT-BR — Treino de Percepção Musical & Leitura Rítmica</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace']
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
                     },
                     colors: {
                         daw: {
                             bg: '#0b0f19',
-                            panel: '#131926',
-                            card: '#1a2234',
-                            border: '#263147'
+                            panel: '#111827',
+                            card: '#1e293b',
+                            border: '#263244'
                         }
                     }
                 }
             }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link id="pwa-manifest" rel="manifest" href="">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M336 144v168.5c-11.2-6.5-24.8-10.5-40-10.5-39.8 0-72 25.1-72 56s32.2 56 72 56 72-25.1 72-56V208l80-20v-64l-112 20z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <!-- MÓDULO DE PERSISTÊNCIA EM NUVEM E LOCAL (REGISTRO DE ALUNOS) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const LOCAL_STORAGE_KEY = 'studioear_students_v1';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'studioear-default';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        function loadLocalStudents() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                if (window.onStudentsListUpdated) {
+                    window.onStudentsListUpdated(list);
+                }
+            } catch (e) {
+                console.error('Erro ao ler dados locais:', e);
+            }
         }
+
+        function saveLocalStudent(studentRecord) {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                const idx = list.findIndex(s => s.id === studentRecord.id);
+                if (idx >= 0) list[idx] = { ...list[idx], ...studentRecord };
+                else list.push(studentRecord);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+                loadLocalStudents();
+            } catch (e) {
+                console.error('Erro ao salvar dados locais:', e);
+            }
+        }
+
+        function deleteLocalStudent(studentId) {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                const filtered = list.filter(s => s.id !== studentId);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(filtered));
+                loadLocalStudents();
+            } catch (e) {
+                console.error('Erro ao excluir dado local:', e);
+            }
+        }
+
+        async function initStudentCloudStore() {
+            loadLocalStudents();
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+                onSnapshot(studentsCol, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach(docSnap => {
+                        list.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                    if (window.onStudentsListUpdated) {
+                        window.onStudentsListUpdated(list);
+                    }
+                }, (err) => {
+                    console.error('Erro ao sincronizar alunos:', err);
+                });
+            } catch (err) {
+                console.error('Usando armazenamento local:', err);
+            }
+        }
+
+        window.saveStudentRecordToCloud = async function(studentRecord) {
+            if (!studentRecord || !studentRecord.id) return;
+            saveLocalStudent(studentRecord);
+            if (!db || !currentUser) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'students', studentRecord.id);
+                await setDoc(ref, studentRecord, { merge: true });
+            } catch (err) {
+                console.error('Erro ao salvar progresso na nuvem:', err);
+            }
+        };
+
+        window.deleteStudentRecordFromCloud = async function(studentId) {
+            if (!studentId) return;
+            deleteLocalStudent(studentId);
+            if (!db || !currentUser) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'students', studentId);
+                await deleteDoc(ref);
+            } catch (err) {
+                console.error('Erro ao excluir aluno na nuvem:', err);
+            }
+        };
+
+        initStudentCloudStore();
+    </script>
+
+    <!-- CONFIGURAÇÃO PWA PARA INSTALAÇÃO NATIVA NO ANDROID / iOS -->
+    <script>
+        (function setupPWA() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+
+                const grad = ctx.createLinearGradient(0, 0, 512, 512);
+                grad.addColorStop(0, '#06b6d4');
+                grad.addColorStop(1, '#4f46e5');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(0, 0, 512, 512, 110);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(215, 355, 58, 44, -0.35, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(253, 145, 26, 210);
+                ctx.beginPath();
+                ctx.moveTo(253, 145);
+                ctx.lineTo(365, 120);
+                ctx.lineTo(365, 172);
+                ctx.lineTo(253, 197);
+                ctx.closePath();
+                ctx.fill();
+
+                const iconPngUrl = canvas.toDataURL('image/png');
+                const startUrl = window.location.href.split('#')[0];
+                const scopeUrl = new URL('./', startUrl).href;
+
+                const manifest = {
+                    name: 'StudioEar PT-BR — Percepção Musical',
+                    short_name: 'StudioEar',
+                    description: 'Treino de Percepção Musical e Leitura Rítmica',
+                    start_url: startUrl,
+                    scope: scopeUrl,
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#0b0f19',
+                    theme_color: '#0b0f19',
+                    icons: [
+                        { src: iconPngUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: iconPngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const linkEl = document.getElementById('pwa-manifest');
+                if (linkEl) linkEl.setAttribute('href', manifestUrl);
+            } catch (e) {
+                console.warn('Manifesto PWA:', e);
+            }
+        })();
     </script>
     <style>
         .piano-key-white {
@@ -1449,7 +1625,7 @@
 
                 grid.appendChild(card);
             });
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         /**
@@ -1715,7 +1891,7 @@
                 title.textContent = 'Não foi dessa vez';
             }
             detail.textContent = explanation;
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function updateStatsUI() {
@@ -1865,7 +2041,7 @@
         function openTeacherDashboard() {
             renderTeacherDashboard();
             document.getElementById('modal-teacher').classList.remove('hidden');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function closeTeacherDashboard() {
@@ -1956,7 +2132,7 @@
                 });
             });
 
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function exportStudentsCSV() {
@@ -2015,7 +2191,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
             buildPiano();
 
             document.querySelectorAll('.mode-tab').forEach(tab => {
