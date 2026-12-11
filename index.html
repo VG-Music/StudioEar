@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="StudioEar">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M336 144v168.5c-11.2-6.5-24.8-10.5-40-10.5-39.8 0-72 25.1-72 56s32.2 56 72 56 72-25.1 72-56V208l80-20v-64l-112 20z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M336 144v168.5c-11.2-6.5-24.8-10.5-40-10.5-39.8 0-72 25.1-72 56s32.2 56 72 56 72-25.1 72-56V208l80-20v-64l-112 20z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <title>StudioEar PT-BR — Treino de Percepção Musical & Leitura Rítmica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        daw: {
+                            bg: '#0b0f19',
+                            panel: '#131926',
+                            card: '#1a2234',
+                            border: '#263147'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .piano-key-white {
+            transition: all 0.08s ease;
+        }
+        .piano-key-white:active, .piano-key-white.active {
+            background: linear-gradient(to bottom, #e2e8f0, #cbd5e1);
+            transform: translateY(2px);
+        }
+        .piano-key-black {
+            transition: all 0.08s ease;
+        }
+        .piano-key-black:active, .piano-key-black.active {
+            background: linear-gradient(to bottom, #1e293b, #0f172a);
+            transform: translateY(2px);
+        }
+        .beat-led.active {
+            background-color: #22d3ee;
+            box-shadow: 0 0 12px #22d3ee;
+            border-color: #67e8f9;
+        }
+        .beat-led.accent.active {
+            background-color: #f59e0b;
+            box-shadow: 0 0 14px #f59e0b;
+            border-color: #fcd34d;
+        }
+    </style>
+</head>
+<body class="bg-daw-bg text-slate-100 font-sans min-h-screen flex flex-col selection:bg-cyan-500/30">
+
+    <!-- CABEÇALHO PRINCIPAL -->
+    <header class="sticky top-0 z-30 bg-daw-panel/95 backdrop-blur-md border-b border-daw-border px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo e Título -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i data-lucide="music" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white flex items-center gap-2">
+                        StudioEar <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">PT-BR</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Laboratório de Percepção Musical & Leitura Rítmica</p>
+                </div>
+            </div>
+
+            <!-- Painel de Estatísticas e Perfil em Tempo Real -->
+            <div class="flex items-center gap-2 sm:gap-3 bg-daw-bg/80 border border-daw-border px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+                <!-- Botão Perfil do Aluno Ativo -->
+                <button id="btn-student-profile" type="button" title="Trocar ou cadastrar aluno" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 font-semibold transition cursor-pointer">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                    <span id="active-student-name" class="max-w-[110px] truncate">Selecionar Aluno</span>
+                </button>
+                <div class="h-4 w-px bg-daw-border"></div>
+                <div class="flex items-center gap-1.5" title="Acertos">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span class="text-slate-400 hidden sm:inline">Acertos:</span>
+                    <span id="stat-correct" class="font-mono font-bold text-emerald-400">0</span>
+                </div>
+                <div class="flex items-center gap-1.5" title="Erros">
+                    <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                    <span class="text-slate-400 hidden sm:inline">Erros:</span>
+                    <span id="stat-wrong" class="font-mono font-bold text-rose-400">0</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1.5" title="Precisão">
+                    <span class="text-slate-400">Precisão:</span>
+                    <span id="stat-accuracy" class="font-mono font-bold text-cyan-400">0%</span>
+                </div>
+                <div class="hidden sm:flex items-center gap-1.5" title="Sequência atual / Recorde">
+                    <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span id="stat-streak" class="font-mono font-bold text-amber-400">0</span>
+                    <span class="text-slate-500 text-xs">(Max: <span id="stat-best">0</span>)</span>
+                </div>
+                <button id="btn-reset-stats" type="button" title="Zerar Estatísticas" class="ml-1 p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                </button>
+                <div class="h-4 w-px bg-daw-border"></div>
+                <!-- Botão Painel do Professor -->
+                <button id="btn-teacher-dashboard" type="button" title="Ver registro e desempenho de todos os alunos" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 font-semibold transition cursor-pointer">
+                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Painel do Professor</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
+
+        <!-- NAVEGAÇÃO ENTRE OS 5 MODOS DE TREINAMENTO -->
+        <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            <button data-mode="intervals" class="mode-tab active flex items-center justify-center gap-2 px-3 py-3 rounded-xl border border-cyan-500/50 bg-cyan-500/15 text-cyan-300 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                <span>Intervalos</span>
+            </button>
+            <button data-mode="chords" class="mode-tab flex items-center justify-center gap-2 px-3 py-3 rounded-xl border border-daw-border bg-daw-panel hover:bg-daw-card text-slate-300 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>Acordes</span>
+            </button>
+            <button data-mode="scales" class="mode-tab flex items-center justify-center gap-2 px-3 py-3 rounded-xl border border-daw-border bg-daw-panel hover:bg-daw-card text-slate-300 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                <span>Escalas & Modos</span>
+            </button>
+            <button data-mode="notes" class="mode-tab flex items-center justify-center gap-2 px-3 py-3 rounded-xl border border-daw-border bg-daw-panel hover:bg-daw-card text-slate-300 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                <i data-lucide="piano" class="w-4 h-4"></i>
+                <span>Ditado Melódico</span>
+            </button>
+            <button data-mode="rhythm" class="mode-tab col-span-2 sm:col-span-1 flex items-center justify-center gap-2 px-3 py-3 rounded-xl border border-daw-border bg-daw-panel hover:bg-daw-card text-slate-300 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                <i data-lucide="drum" class="w-4 h-4"></i>
+                <span>Leitura Rítmica</span>
+            </button>
+        </nav>
+
+        <!-- BARRA DE CONFIGURAÇÕES DO EXERCÍCIO -->
+        <section class="bg-daw-panel border border-daw-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- Nível -->
+                <div class="flex flex-col gap-1">
+                    <label for="select-level" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Nível</label>
+                    <select id="select-level" class="bg-daw-bg border border-daw-border rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="basic">Iniciante (Essencial)</option>
+                        <option value="intermediate">Intermediário</option>
+                        <option value="advanced">Avançado (Completo)</option>
+                    </select>
+                </div>
+
+                <!-- Direção (Intervalos / Escalas) -->
+                <div id="ctrl-direction-wrap" class="flex flex-col gap-1">
+                    <label for="select-direction" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Execução</label>
+                    <select id="select-direction" class="bg-daw-bg border border-daw-border rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="asc">Ascendente</option>
+                        <option value="desc">Descendente</option>
+                        <option value="harm">Harmônico (Simultâneo)</option>
+                        <option value="mixed">Misto (Aleatório)</option>
+                    </select>
+                </div>
+
+                <!-- Notação -->
+                <div id="ctrl-notation-wrap" class="flex flex-col gap-1">
+                    <label for="select-notation" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Nomenclatura</label>
+                    <select id="select-notation" class="bg-daw-bg border border-daw-border rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="both">Dó (C) — Ambos</option>
+                        <option value="solfege">Solfejo (Dó, Ré, Mi...)</option>
+                        <option value="cifra">Cifra (C, D, E...)</option>
+                    </select>
+                </div>
+
+                <!-- Controles Específicos do Modo Rítmico -->
+                <div id="ctrl-rhythm-meter-wrap" class="hidden flex flex-col gap-1">
+                    <label for="select-meter" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Compasso</label>
+                    <select id="select-meter" class="bg-daw-bg border border-daw-border rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="4/4">4/4 (Quaternário)</option>
+                        <option value="3/4">3/4 (Ternário)</option>
+                        <option value="6/8">6/8 (Composto Binário)</option>
+                        <option value="2/2">2/2 (Alla Breve)</option>
+                        <option value="6/4">6/4 (Composto Ternário)</option>
+                        <option value="random">Aleatório</option>
+                    </select>
+                </div>
+
+                <div id="ctrl-rhythm-bars-wrap" class="hidden flex flex-col gap-1">
+                    <label for="select-bars" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Extensão</label>
+                    <select id="select-bars" class="bg-daw-bg border border-daw-border rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="1">1 Compasso</option>
+                        <option value="2" selected>2 Compassos</option>
+                        <option value="4">4 Compassos (Frase)</option>
+                        <option value="8">8 Compassos (Período)</option>
+                    </select>
+                </div>
+
+                <div id="ctrl-rhythm-bpm-wrap" class="hidden flex flex-col gap-1">
+                    <label for="select-bpm" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Andamento</label>
+                    <select id="select-bpm" class="bg-daw-bg border border-daw-border rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="72">72 BPM (Lento)</option>
+                        <option value="90" selected>90 BPM (Moderato)</option>
+                        <option value="110">110 BPM (Allegretto)</option>
+                        <option value="126">126 BPM (Allegro)</option>
+                    </select>
+                </div>
+
+                <!-- Timbre Melódico -->
+                <div id="ctrl-timbre-wrap" class="flex flex-col gap-1">
+                    <label for="select-timbre" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Instrumento</label>
+                    <select id="select-timbre" class="bg-daw-bg border border-daw-border rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="piano">Piano de Cauda</option>
+                        <option value="rhodes">Piano Elétrico Rhodes</option>
+                        <option value="guitar">Violão / Harpa</option>
+                        <option value="pad">Órgão / Pad Suave</option>
+                    </select>
+                </div>
+
+                <!-- Timbre Rítmico -->
+                <div id="ctrl-rhythm-timbre-wrap" class="hidden flex flex-col gap-1">
+                    <label for="select-rhythm-timbre" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Percussão</label>
+                    <select id="select-rhythm-timbre" class="bg-daw-bg border border-daw-border rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="clave">Claves de Madeira</option>
+                        <option value="snare">Caixa Acústica</option>
+                        <option value="clap">Palma / Estalo</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Botões de Transporte Sonoro -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btn-play-ref" type="button" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-daw-card hover:bg-slate-700 border border-daw-border text-xs sm:text-sm font-medium text-slate-200 transition cursor-pointer">
+                    <i data-lucide="volume-1" class="w-4 h-4 text-amber-400"></i>
+                    <span id="btn-play-ref-label">Nota Base (Dó)</span>
+                </button>
+
+                <button id="btn-play-question" type="button" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-xs sm:text-sm font-bold text-white shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                    <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                    <span>Ouvir Exercício</span>
+                </button>
+
+                <button id="btn-next-question" type="button" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs sm:text-sm font-semibold text-emerald-300 transition cursor-pointer">
+                    <span>Próximo</span>
+                    <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- PAINEL CENTRAL DE EXECUÇÃO E FEEDBACK -->
+        <section class="bg-daw-panel border border-daw-border rounded-2xl p-5 flex flex-col gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span id="question-badge" class="inline-block text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 mb-1">Intervalos</span>
+                    <h2 id="question-prompt" class="text-base sm:text-lg font-bold text-white">Ouça o intervalo e identifique a distância entre as notas:</h2>
+                </div>
+
+                <!-- Indicador Visual de Batidas / Metrônomo (Modo Rítmico) -->
+                <div id="rhythm-status-bar" class="hidden flex items-center gap-3 bg-daw-bg border border-daw-border px-3.5 py-2 rounded-xl">
+                    <div class="flex flex-col">
+                        <span id="rhythm-phase-label" class="text-[11px] font-mono uppercase text-cyan-400">Pronto</span>
+                        <span id="rhythm-bar-indicator" class="text-[11px] text-slate-400">Compasso —</span>
+                    </div>
+                    <div id="rhythm-leds" class="flex items-center gap-1.5">
+                        <!-- LEDs gerados dinamicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner de Feedback -->
+            <div id="feedback-banner" class="hidden rounded-xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="mt-0.5"></div>
+                    <div>
+                        <p id="feedback-title" class="font-bold text-sm sm:text-base"></p>
+                        <p id="feedback-detail" class="text-xs sm:text-sm text-slate-300 mt-0.5"></p>
+                    </div>
+                </div>
+                <button id="btn-banner-next" type="button" class="self-end sm:self-center px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold text-white transition cursor-pointer">
+                    Continuar →
+                </button>
+            </div>
+
+            <!-- GRADE DE ALTERNATIVAS (Intervalos, Acordes, Escalas, Notas) -->
+            <div id="options-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                <!-- Botões de resposta gerados dinamicamente -->
+            </div>
+
+            <!-- GRADE DE ALTERNATIVAS RÍTMICAS (4 Partituras SVG) -->
+            <div id="rhythm-options-grid" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Cards de partitura gerados dinamicamente -->
+            </div>
+        </section>
+
+        <!-- TECLADO VIRTUAL INTERATIVO (APOIO VISUAL & DITADO MELÓDICO) -->
+        <section id="piano-section" class="bg-daw-panel border border-daw-border rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="keyboard" class="w-4 h-4 text-cyan-400"></i>
+                    <h3 class="text-xs sm:text-sm font-semibold text-slate-300">Piano de Referência Interativo (C3 – B4)</h3>
+                </div>
+                <span class="text-[11px] text-slate-400">Clique nas teclas para testar alturas</span>
+            </div>
+            <div class="overflow-x-auto pb-1">
+                <div id="piano-container" class="relative h-36 min-w-[640px] select-none bg-daw-bg p-2 rounded-xl border border-daw-border">
+                    <!-- Teclas geradas dinamicamente via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="border-t border-daw-border/60 py-4 px-4 text-center text-xs text-slate-500">
+        <p>Síntese sonora acústica em tempo real via <span class="text-slate-400 font-medium">Web Audio API</span> • Atalhos: <span class="text-slate-400">Espaço</span> (Ouvir de novo) • <span class="text-slate-400">Enter / N</span> (Próximo)</p>
+    </footer>
+
+    <!-- MODAL DE IDENTIFICAÇÃO DO ALUNO (SEM SENHA) -->
+    <div id="modal-student" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-daw-panel border border-daw-border rounded-2xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-5">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-white">Identificação do Aluno</h3>
+                        <p class="text-xs text-slate-400">Sem necessidade de senha — seu progresso será salvo automaticamente.</p>
+                    </div>
+                </div>
+                <button id="btn-close-student-modal" type="button" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Lista de alunos já cadastrados para seleção rápida com 1 clique -->
+            <div id="existing-students-wrap" class="hidden flex flex-col gap-2">
+                <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Continuar como aluno já registrado:</span>
+                <div id="existing-students-list" class="max-h-36 overflow-y-auto flex flex-col gap-1.5 pr-1"></div>
+            </div>
+
+            <form id="form-student" class="flex flex-col gap-3.5">
+                <div>
+                    <label for="input-student-name" class="block text-xs font-medium text-slate-300 mb-1">Nome do Aluno *</label>
+                    <input type="text" id="input-student-name" required placeholder="Ex: Maria Clara, João Pedro..." class="w-full bg-daw-bg border border-daw-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label for="input-student-class" class="block text-xs font-medium text-slate-300 mb-1">Turma ou Instrumento (opcional)</label>
+                    <input type="text" id="input-student-class" placeholder="Ex: Turma Sábado • Piano / Violão" class="w-full bg-daw-bg border border-daw-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" id="btn-guest-mode" class="px-4 py-2.5 rounded-xl bg-daw-card hover:bg-slate-700 border border-daw-border text-xs font-semibold text-slate-300 transition cursor-pointer">
+                        Treinar sem registro
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-xs sm:text-sm font-bold text-white shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                        Confirmar e Iniciar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PAINEL DO PROFESSOR (RELATÓRIO DE ALUNOS) -->
+    <div id="modal-teacher" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-daw-panel border border-daw-border rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-daw-border flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-white">Painel do Professor — Registro de Alunos</h3>
+                        <p class="text-xs text-slate-400">Acompanhamento em tempo real de acertos, precisão e desempenho por modalidade</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-export-csv" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Exportar Planilha (CSV)</span>
+                    </button>
+                    <button id="btn-close-teacher-modal" type="button" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resumo Geral da Turma -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-daw-bg/60 border-b border-daw-border">
+                <div class="bg-daw-panel border border-daw-border rounded-xl p-3">
+                    <span class="text-[11px] text-slate-400 uppercase">Alunos Registrados</span>
+                    <p id="teacher-total-students" class="font-mono text-xl font-bold text-white mt-0.5">0</p>
+                </div>
+                <div class="bg-daw-panel border border-daw-border rounded-xl p-3">
+                    <span class="text-[11px] text-slate-400 uppercase">Exercícios Resolvidos</span>
+                    <p id="teacher-total-exercises" class="font-mono text-xl font-bold text-cyan-400 mt-0.5">0</p>
+                </div>
+                <div class="bg-daw-panel border border-daw-border rounded-xl p-3">
+                    <span class="text-[11px] text-slate-400 uppercase">Média de Precisão</span>
+                    <p id="teacher-avg-accuracy" class="font-mono text-xl font-bold text-emerald-400 mt-0.5">0%</p>
+                </div>
+                <div class="bg-daw-panel border border-daw-border rounded-xl p-3">
+                    <span class="text-[11px] text-slate-400 uppercase">Sincronização</span>
+                    <p id="teacher-sync-status" class="text-xs font-semibold text-emerald-400 mt-1.5 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Conectado
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tabela de Alunos -->
+            <div class="flex-1 overflow-auto p-4">
+                <div id="teacher-empty-state" class="hidden text-center py-12 text-slate-400">
+                    <i data-lucide="users" class="w-10 h-10 mx-auto mb-2 text-slate-600"></i>
+                    <p class="text-sm font-medium text-slate-300">Nenhum aluno registrado ainda.</p>
+                    <p class="text-xs text-slate-500 mt-1">Quando os alunos inserirem o nome e praticarem, o histórico aparecerá aqui automaticamente.</p>
+                </div>
+
+                <div id="teacher-table-wrap" class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-daw-border text-[11px] uppercase tracking-wider text-slate-400">
+                                <th class="py-2.5 px-3">Aluno / Turma</th>
+                                <th class="py-2.5 px-3 text-center">Acertos / Total</th>
+                                <th class="py-2.5 px-3 text-center">Precisão</th>
+                                <th class="py-2.5 px-3 text-center">Recorde</th>
+                                <th class="py-2.5 px-3">Desempenho por Modo</th>
+                                <th class="py-2.5 px-3 text-right">Último Treino</th>
+                                <th class="py-2.5 px-2 text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-students-tbody" class="divide-y divide-daw-border/60">
+                            <!-- Linhas geradas dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO DE ALUNO -->
+    <div id="modal-confirm-delete" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-daw-panel border border-daw-border rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-4">
+            <h4 class="font-bold text-base text-white">Remover registro do aluno?</h4>
+            <p class="text-xs text-slate-400">Deseja excluir permanentemente o histórico de <strong id="delete-student-target-name" class="text-white"></strong>?</p>
+            <div class="flex items-center justify-end gap-2">
+                <button id="btn-cancel-delete" type="button" class="px-3.5 py-2 rounded-xl bg-daw-card hover:bg-slate-700 text-xs font-semibold text-slate-300 cursor-pointer">Cancelar</button>
+                <button id="btn-confirm-delete" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white cursor-pointer">Excluir Registro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÓDULO DE PERSISTÊNCIA EM NUVEM (REGISTRO DE ALUNOS) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'studioear-default';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        async function initStudentCloudStore() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+                onSnapshot(studentsCol, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach(docSnap => {
+                        list.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                    if (window.onStudentsListUpdated) {
+                        window.onStudentsListUpdated(list);
+                    }
+                }, (err) => {
+                    console.error('Erro ao sincronizar alunos:', err);
+                });
+            } catch (err) {
+                console.error('Falha na inicialização do armazenamento de alunos:', err);
+            }
+        }
+
+        window.saveStudentRecordToCloud = async function(studentRecord) {
+            if (!db || !currentUser || !studentRecord || !studentRecord.id) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'students', studentRecord.id);
+                await setDoc(ref, studentRecord, { merge: true });
+            } catch (err) {
+                console.error('Erro ao salvar progresso do aluno:', err);
+            }
+        };
+
+        window.deleteStudentRecordFromCloud = async function(studentId) {
+            if (!db || !currentUser || !studentId) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'students', studentId);
+                await deleteDoc(ref);
+            } catch (err) {
+                console.error('Erro ao excluir aluno:', err);
+            }
+        };
+
+        initStudentCloudStore();
+    </script>
+
+    <!-- LÓGICA DA APLICAÇÃO E MOTOR DE ÁUDIO -->
+    <script>
+        /**
+         * ============================================================================
+         * 1. CONSTANTES E TEORIA MUSICAL (PT-BR)
+         * ============================================================================
+         */
+        const NOTE_NAMES_SOLFEGE = ['Dó', 'Dó#', 'Ré', 'Ré#', 'Mi', 'Fá', 'Fá#', 'Sol', 'Sol#', 'Lá', 'Lá#', 'Si'];
+        const NOTE_NAMES_CIFRA   = ['C',  'C#',  'D',  'D#',  'E',  'F',  'F#',  'G',   'G#',   'A',  'A#',  'B'];
+
+        function midiToFreq(midi) {
+            return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function getNoteLabel(midi, system = 'both', includeOctave = false) {
+            const noteIdx = ((midi % 12) + 12) % 12;
+            const octave = Math.floor(midi / 12) - 1;
+            const solf = NOTE_NAMES_SOLFEGE[noteIdx];
+            const cif = NOTE_NAMES_CIFRA[noteIdx];
+
+            let label = '';
+            if (system === 'solfege') label = solf;
+            else if (system === 'cifra') label = cif;
+            else label = `${solf} (${cif})`;
+
+            return includeOctave ? `${label}${octave}` : label;
+        }
+
+        // Banco de Intervalos
+        const INTERVALS_DATA = [
+            { semitones: 0,  short: '1J',    name: 'Uníssono Justo',     level: 'intermediate' },
+            { semitones: 1,  short: '2m',    name: 'Segunda Menor',      level: 'intermediate' },
+            { semitones: 2,  short: '2M',    name: 'Segunda Maior',      level: 'basic' },
+            { semitones: 3,  short: '3m',    name: 'Terça Menor',        level: 'basic' },
+            { semitones: 4,  short: '3M',    name: 'Terça Maior',        level: 'basic' },
+            { semitones: 5,  short: '4J',    name: 'Quarta Justa',       level: 'basic' },
+            { semitones: 6,  short: '4A/5d', name: 'Trítono (4ª Aum)',   level: 'advanced' },
+            { semitones: 7,  short: '5J',    name: 'Quinta Justa',       level: 'basic' },
+            { semitones: 8,  short: '6m',    name: 'Sexta Menor',        level: 'intermediate' },
+            { semitones: 9,  short: '6M',    name: 'Sexta Maior',        level: 'intermediate' },
+            { semitones: 10, short: '7m',    name: 'Sétima Menor',       level: 'intermediate' },
+            { semitones: 11, short: '7M',    name: 'Sétima Maior',       level: 'advanced' },
+            { semitones: 12, short: '8J',    name: 'Oitava Justa',       level: 'basic' }
+        ];
+
+        // Banco de Acordes
+        const CHORDS_DATA = [
+            { id: 'maj',  short: 'Maior',     name: 'Tríade Maior',           intervals: [0, 4, 7],     level: 'basic' },
+            { id: 'min',  short: 'Menor',     name: 'Tríade Menor',           intervals: [0, 3, 7],     level: 'basic' },
+            { id: 'dim',  short: 'Diminuto',  name: 'Tríade Diminuta',        intervals: [0, 3, 6],     level: 'intermediate' },
+            { id: 'aug',  short: 'Aumentado', name: 'Tríade Aumentada',       intervals: [0, 4, 8],     level: 'intermediate' },
+            { id: 'sus4', short: 'Sus4',      name: 'Acorde Suspenso (sus4)', intervals: [0, 5, 7],     level: 'intermediate' },
+            { id: 'maj7', short: '7M (Maj7)', name: 'Maior com Sétima Maior', intervals: [0, 4, 7, 11], level: 'advanced' },
+            { id: '7',    short: '7 (Dom)',   name: 'Dominante com Sétima',   intervals: [0, 4, 7, 10], level: 'advanced' },
+            { id: 'm7',   short: 'm7',        name: 'Menor com Sétima',       intervals: [0, 3, 7, 10], level: 'advanced' },
+            { id: 'm7b5', short: 'm7(b5)',    name: 'Meio-Diminuto',          intervals: [0, 3, 6, 10], level: 'advanced' }
+        ];
+
+        // Banco de Escalas e Modos
+        const SCALES_DATA = [
+            { id: 'major',      name: 'Maior Natural (Jônio)',  intervals: [0, 2, 4, 5, 7, 9, 11, 12], level: 'basic' },
+            { id: 'minor_nat',  name: 'Menor Natural (Eólio)',  intervals: [0, 2, 3, 5, 7, 8, 10, 12], level: 'basic' },
+            { id: 'minor_harm', name: 'Menor Harmônica',        intervals: [0, 2, 3, 5, 7, 8, 11, 12], level: 'intermediate' },
+            { id: 'minor_mel',  name: 'Menor Melódica',         intervals: [0, 2, 3, 5, 7, 9, 11, 12], level: 'intermediate' },
+            { id: 'pent_maj',   name: 'Pentatônica Maior',      intervals: [0, 2, 4, 7, 9, 12],        level: 'basic' },
+            { id: 'pent_min',   name: 'Pentatônica Menor',      intervals: [0, 3, 5, 7, 10, 12],       level: 'basic' },
+            { id: 'dorian',     name: 'Modo Dórico',            intervals: [0, 2, 3, 5, 7, 9, 10, 12], level: 'advanced' },
+            { id: 'mixolydian', name: 'Modo Mixolídio',         intervals: [0, 2, 4, 5, 7, 9, 10, 12], level: 'advanced' },
+            { id: 'lydian',     name: 'Modo Lídio',             intervals: [0, 2, 4, 6, 7, 9, 11, 12], level: 'advanced' },
+            { id: 'phrygian',   name: 'Modo Frígio',            intervals: [0, 1, 3, 5, 7, 8, 10, 12], level: 'advanced' }
+        ];
+
+        // Configurações de Compassos e Células Rítmicas
+        const METER_CONFIGS = {
+            '4/4': { num: 4, den: 4, pulseSlots: 4, beatsPerBar: 4, beatUnitBeats: 1,   beatLabel: 'Semínima' },
+            '3/4': { num: 3, den: 4, pulseSlots: 4, beatsPerBar: 3, beatUnitBeats: 1,   beatLabel: 'Semínima' },
+            '6/8': { num: 6, den: 8, pulseSlots: 6, beatsPerBar: 2, beatUnitBeats: 1.5, beatLabel: 'Semínima Pontuada' },
+            '2/2': { num: 2, den: 2, pulseSlots: 4, beatsPerBar: 2, beatUnitBeats: 2,   beatLabel: 'Mínima' },
+            '6/4': { num: 6, den: 4, pulseSlots: 6, beatsPerBar: 2, beatUnitBeats: 3,   beatLabel: 'Mínima Pontuada' }
+        };
+
+        const RHYTHM_CELLS = {
+            '4/4': [
+                { slots: 4, level: 'basic',        events: [{ dur: 4, rest: false }] },
+                { slots: 4, level: 'basic',        events: [{ dur: 2, rest: false }, { dur: 2, rest: false }] },
+                { slots: 4, level: 'basic',        events: [{ dur: 2, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'basic',        events: [{ dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 2, rest: false }] },
+                { slots: 4, level: 'basic',        events: [{ dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'basic',        events: [{ dur: 1, rest: false }, { dur: 1, rest: true },  { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 1.5, rest: false }, { dur: 0.5, rest: false }, { dur: 2, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'advanced',     events: [{ dur: 0.25, rest: false }, { dur: 0.25, rest: false }, { dur: 0.25, rest: false }, { dur: 0.25, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'advanced',     events: [{ dur: 0.5, rest: false }, { dur: 0.25, rest: false }, { dur: 0.25, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: true }, { dur: 0.5, rest: false }, { dur: 1, rest: false }] }
+            ],
+            '3/4': [
+                { slots: 4, level: 'basic',        events: [{ dur: 3, rest: false }] },
+                { slots: 4, level: 'basic',        events: [{ dur: 2, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'basic',        events: [{ dur: 1, rest: false }, { dur: 2, rest: false }] },
+                { slots: 4, level: 'basic',        events: [{ dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 1.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'advanced',     events: [{ dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }] }
+            ],
+            '6/8': [
+                { slots: 6, level: 'basic',        events: [{ dur: 1.5, rest: false }, { dur: 1.5, rest: false }] },
+                { slots: 6, level: 'basic',        events: [{ dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1.5, rest: false }] },
+                { slots: 6, level: 'basic',        events: [{ dur: 1.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }] },
+                { slots: 6, level: 'basic',        events: [{ dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }] },
+                { slots: 6, level: 'intermediate', events: [{ dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }] },
+                { slots: 6, level: 'intermediate', events: [{ dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }] },
+                { slots: 6, level: 'advanced',     events: [{ dur: 0.75, rest: false }, { dur: 0.25, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }] }
+            ],
+            '2/2': [
+                { slots: 4, level: 'basic',        events: [{ dur: 4, rest: false }] },
+                { slots: 4, level: 'basic',        events: [{ dur: 2, rest: false }, { dur: 2, rest: false }] },
+                { slots: 4, level: 'basic',        events: [{ dur: 2, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 3, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'intermediate', events: [{ dur: 1, rest: false }, { dur: 2, rest: false }, { dur: 1, rest: false }] },
+                { slots: 4, level: 'advanced',     events: [{ dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 2, rest: false }] }
+            ],
+            '6/4': [
+                { slots: 6, level: 'basic',        events: [{ dur: 3, rest: false }, { dur: 3, rest: false }] },
+                { slots: 6, level: 'basic',        events: [{ dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 3, rest: false }] },
+                { slots: 6, level: 'basic',        events: [{ dur: 3, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }, { dur: 1, rest: false }] },
+                { slots: 6, level: 'intermediate', events: [{ dur: 2, rest: false }, { dur: 1, rest: false }, { dur: 2, rest: false }, { dur: 1, rest: false }] },
+                { slots: 6, level: 'advanced',     events: [{ dur: 1, rest: false }, { dur: 0.5, rest: false }, { dur: 0.5, rest: false }, { dur: 1, rest: false }, { dur: 3, rest: false }] }
+            ]
+        };
+
+        /**
+         * ============================================================================
+         * 2. MOTOR DE ÁUDIO ACÚSTICO & SÍNTESE REALISTA (WEB AUDIO API)
+         * ============================================================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.reverbNode = null;
+                this.reverbGain = null;
+                this.timbre = 'piano';
+                this.rhythmTimbre = 'clave';
+                this.activeNodes = [];
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+
+                    const compressor = this.ctx.createDynamicsCompressor();
+                    compressor.threshold.setValueAtTime(-16, this.ctx.currentTime);
+                    compressor.knee.setValueAtTime(18, this.ctx.currentTime);
+                    compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
+                    compressor.attack.setValueAtTime(0.005, this.ctx.currentTime);
+                    compressor.release.setValueAtTime(0.2, this.ctx.currentTime);
+
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.setValueAtTime(0.85, this.ctx.currentTime);
+                    this.masterGain.connect(compressor);
+                    compressor.connect(this.ctx.destination);
+
+                    this.reverbNode = this.ctx.createConvolver();
+                    this.reverbNode.buffer = this.createRoomImpulse(1.45, 3.2);
+                    this.reverbGain = this.ctx.createGain();
+                    this.reverbGain.gain.setValueAtTime(0.24, this.ctx.currentTime);
+                    this.reverbNode.connect(this.reverbGain);
+                    this.reverbGain.connect(this.masterGain);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            createRoomImpulse(duration, decay) {
+                const rate = this.ctx.sampleRate;
+                const length = Math.floor(rate * duration);
+                const impulse = this.ctx.createBuffer(2, length, rate);
+                for (let ch = 0; ch < 2; ch++) {
+                    const data = impulse.getChannelData(ch);
+                    for (let i = 0; i < length; i++) {
+                        const env = Math.pow(1 - i / length, decay);
+                        data[i] = (Math.random() * 2 - 1) * env;
+                    }
+                }
+                return impulse;
+            }
+
+            stopAll() {
+                const now = this.ctx ? this.ctx.currentTime : 0;
+                this.activeNodes.forEach(node => {
+                    try {
+                        if (node.stop) node.stop(now + 0.02);
+                        if (node.disconnect) node.disconnect();
+                    } catch (e) {}
+                });
+                this.activeNodes = [];
+            }
+
+            playNote(midi, startTimeOffset = 0, duration = 0.85, velocity = 0.65) {
+                this.init();
+                const now = this.ctx.currentTime + startTimeOffset;
+                const freq = midiToFreq(midi);
+
+                const noteGain = this.ctx.createGain();
+                noteGain.connect(this.masterGain);
+                if (this.reverbNode) noteGain.connect(this.reverbNode);
+
+                if (this.timbre === 'piano') {
+                    const partials = [
+                        { ratio: 1, gain: 0.60, detune: -2.2 },
+                        { ratio: 1, gain: 0.55, detune:  2.2 },
+                        { ratio: 2, gain: 0.28, detune:  0.8 },
+                        { ratio: 3, gain: 0.12, detune: -1.0 },
+                        { ratio: 4, gain: 0.05, detune:  1.5 }
+                    ];
+
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(Math.min(5200, freq * 7.5), now);
+                    filter.frequency.exponentialRampToValueAtTime(Math.max(480, freq * 2.1), now + duration + 0.35);
+                    filter.connect(noteGain);
+
+                    partials.forEach(p => {
+                        const osc = this.ctx.createOscillator();
+                        const pGain = this.ctx.createGain();
+                        osc.type = p.ratio === 1 ? 'triangle' : 'sine';
+                        osc.frequency.setValueAtTime(freq * p.ratio, now);
+                        osc.detune.setValueAtTime(p.detune, now);
+
+                        pGain.gain.setValueAtTime(0.0001, now);
+                        pGain.gain.linearRampToValueAtTime(velocity * p.gain, now + 0.012);
+                        pGain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.55);
+
+                        osc.connect(pGain);
+                        pGain.connect(filter);
+                        osc.start(now);
+                        osc.stop(now + duration + 0.6);
+                        this.activeNodes.push(osc);
+                    });
+                } else if (this.timbre === 'rhodes') {
+                    const carrier = this.ctx.createOscillator();
+                    const mod = this.ctx.createOscillator();
+                    const modGain = this.ctx.createGain();
+
+                    carrier.type = 'sine';
+                    carrier.frequency.setValueAtTime(freq, now);
+
+                    mod.type = 'sine';
+                    mod.frequency.setValueAtTime(freq * 2, now);
+                    modGain.gain.setValueAtTime(freq * 1.4, now);
+                    modGain.gain.exponentialRampToValueAtTime(1.0, now + 0.25);
+
+                    mod.connect(modGain);
+                    modGain.connect(carrier.frequency);
+
+                    noteGain.gain.setValueAtTime(0.0001, now);
+                    noteGain.gain.linearRampToValueAtTime(velocity * 0.72, now + 0.015);
+                    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.65);
+
+                    carrier.connect(noteGain);
+                    carrier.start(now);
+                    mod.start(now);
+                    carrier.stop(now + duration + 0.7);
+                    mod.stop(now + duration + 0.7);
+                    this.activeNodes.push(carrier, mod);
+                } else if (this.timbre === 'guitar') {
+                    const osc = this.ctx.createOscillator();
+                    const filter = this.ctx.createBiquadFilter();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    filter.type = 'lowpass';
+                    filter.Q.setValueAtTime(2.5, now);
+                    filter.frequency.setValueAtTime(Math.min(4200, freq * 6.5), now);
+                    filter.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 1.4), now + duration * 0.8);
+
+                    noteGain.gain.setValueAtTime(0.0001, now);
+                    noteGain.gain.linearRampToValueAtTime(velocity * 0.65, now + 0.008);
+                    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.5);
+
+                    osc.connect(filter);
+                    filter.connect(noteGain);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.55);
+                    this.activeNodes.push(osc);
+                } else {
+                    [-4, 4].forEach(det => {
+                        const osc = this.ctx.createOscillator();
+                        const filter = this.ctx.createBiquadFilter();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now);
+                        osc.detune.setValueAtTime(det, now);
+
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(1600, now);
+
+                        noteGain.gain.setValueAtTime(0.0001, now);
+                        noteGain.gain.linearRampToValueAtTime(velocity * 0.35, now + 0.08);
+                        noteGain.gain.setValueAtTime(velocity * 0.32, now + Math.max(0.1, duration - 0.08));
+                        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.35);
+
+                        osc.connect(filter);
+                        filter.connect(noteGain);
+                        osc.start(now);
+                        osc.stop(now + duration + 0.4);
+                        this.activeNodes.push(osc);
+                    });
+                }
+            }
+
+            playMetronomeClick(startTimeOffset = 0, isDownbeat = false) {
+                this.init();
+                const now = this.ctx.currentTime + startTimeOffset;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(isDownbeat ? 1180 : 840, now);
+                osc.frequency.exponentialRampToValueAtTime(isDownbeat ? 520 : 380, now + 0.035);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(isDownbeat ? 0.32 : 0.20, now + 0.003);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(now);
+                osc.stop(now + 0.05);
+                this.activeNodes.push(osc);
+            }
+
+            playRhythmHit(startTimeOffset = 0, isAccent = false) {
+                this.init();
+                const now = this.ctx.currentTime + startTimeOffset;
+
+                if (this.rhythmTimbre === 'snare') {
+                    const bodyOsc = this.ctx.createOscillator();
+                    const bodyGain = this.ctx.createGain();
+                    bodyOsc.type = 'triangle';
+                    bodyOsc.frequency.setValueAtTime(isAccent ? 210 : 190, now);
+                    bodyOsc.frequency.exponentialRampToValueAtTime(110, now + 0.09);
+
+                    bodyGain.gain.setValueAtTime(isAccent ? 0.45 : 0.34, now);
+                    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+                    bodyOsc.connect(bodyGain);
+                    bodyGain.connect(this.masterGain);
+                    bodyOsc.start(now);
+                    bodyOsc.stop(now + 0.12);
+
+                    const bufferSize = Math.floor(this.ctx.sampleRate * 0.14);
+                    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const output = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+                    const whiteNoise = this.ctx.createBufferSource();
+                    whiteNoise.buffer = noiseBuffer;
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1900, now);
+                    filter.Q.setValueAtTime(1.1, now);
+
+                    const noiseGain = this.ctx.createGain();
+                    noiseGain.gain.setValueAtTime(isAccent ? 0.40 : 0.28, now);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+
+                    whiteNoise.connect(filter);
+                    filter.connect(noiseGain);
+                    noiseGain.connect(this.masterGain);
+                    if (this.reverbNode) noiseGain.connect(this.reverbNode);
+                    whiteNoise.start(now);
+                    this.activeNodes.push(bodyOsc, whiteNoise);
+                } else if (this.rhythmTimbre === 'clap') {
+                    const bufferSize = Math.floor(this.ctx.sampleRate * 0.12);
+                    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const output = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = noiseBuffer;
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1350, now);
+                    filter.Q.setValueAtTime(1.8, now);
+
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(isAccent ? 0.55 : 0.42, now + 0.004);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.masterGain);
+                    if (this.reverbNode) gain.connect(this.reverbNode);
+                    noise.start(now);
+                    this.activeNodes.push(noise);
+                } else {
+                    const osc1 = this.ctx.createOscillator();
+                    const osc2 = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc1.type = 'sine';
+                    osc2.type = 'triangle';
+                    osc1.frequency.setValueAtTime(isAccent ? 1580 : 1460, now);
+                    osc2.frequency.setValueAtTime(isAccent ? 2420 : 2250, now);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(isAccent ? 0.55 : 0.42, now + 0.002);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+
+                    osc1.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(this.masterGain);
+                    if (this.reverbNode) gain.connect(this.reverbNode);
+
+                    osc1.start(now);
+                    osc2.start(now);
+                    osc1.stop(now + 0.07);
+                    osc2.stop(now + 0.07);
+                    this.activeNodes.push(osc1, osc2);
+                }
+            }
+
+            playFeedbackSound(isCorrect) {
+                if (isCorrect) {
+                    this.playNote(72, 0.00, 0.25, 0.35);
+                    this.playNote(76, 0.08, 0.35, 0.40);
+                } else {
+                    this.playNote(55, 0.00, 0.30, 0.35);
+                    this.playNote(54, 0.10, 0.40, 0.35);
+                }
+            }
+        }
+
+        const audio = new SoundEngine();
+
+        /**
+         * ============================================================================
+         * 3. ESTADO GLOBAL DA APLICAÇÃO
+         * ============================================================================
+         */
+        const state = {
+            mode: 'intervals',
+            level: 'basic',
+            direction: 'asc',
+            noteSystem: 'both',
+            rhythmMeter: '4/4',
+            rhythmBars: 2,
+            rhythmBpm: 90,
+            currentQuestion: null,
+            answered: false,
+            isPlaying: false,
+            playbackTimers: [],
+
+            stats: {
+                correct: 0,
+                wrong: 0,
+                streak: 0,
+                best: 0,
+                byMode: {
+                    intervals: { correct: 0, total: 0 },
+                    chords:    { correct: 0, total: 0 },
+                    scales:    { correct: 0, total: 0 },
+                    notes:     { correct: 0, total: 0 },
+                    rhythm:    { correct: 0, total: 0 }
+                }
+            },
+
+            activeStudent: null,
+            allStudents: [],
+            pendingDeleteStudentId: null
+        };
+
+        /**
+         * ============================================================================
+         * 4. TECLADO VIRTUAL INTERATIVO (C3 a B4)
+         * ============================================================================
+         */
+        function buildPiano() {
+            const container = document.getElementById('piano-container');
+            container.innerHTML = '';
+
+            const startMidi = 48; // C3
+            const endMidi = 71;   // B4
+            const whiteNotes = [];
+
+            for (let m = startMidi; m <= endMidi; m++) {
+                const pitchClass = m % 12;
+                const isBlack = [1, 3, 6, 8, 10].includes(pitchClass);
+                if (!isBlack) whiteNotes.push(m);
+            }
+
+            const whiteWidthPct = 100 / whiteNotes.length;
+
+            whiteNotes.forEach((midi, idx) => {
+                const key = document.createElement('button');
+                key.type = 'button';
+                key.dataset.midi = midi;
+                key.style.left = `${idx * whiteWidthPct}%`;
+                key.style.width = `calc(${whiteWidthPct}% - 2px)`;
+                key.className = 'piano-key-white absolute top-2 bottom-2 bg-slate-100 hover:bg-white rounded-b-lg border border-slate-300 flex flex-col justify-end items-center pb-2 text-[10px] font-mono font-bold text-slate-600 shadow cursor-pointer';
+                key.innerHTML = `<span>${NOTE_NAMES_CIFRA[midi % 12]}</span>`;
+                key.addEventListener('pointerdown', () => {
+                    audio.playNote(midi, 0, 0.7, 0.55);
+                    highlightPianoKeys([midi], 350);
+                });
+                container.appendChild(key);
+            });
+
+            let whiteIndex = 0;
+            for (let m = startMidi; m <= endMidi; m++) {
+                const pitchClass = m % 12;
+                const isBlack = [1, 3, 6, 8, 10].includes(pitchClass);
+                if (!isBlack) {
+                    whiteIndex++;
+                } else {
+                    const key = document.createElement('button');
+                    key.type = 'button';
+                    key.dataset.midi = m;
+                    const blackWidthPct = whiteWidthPct * 0.62;
+                    key.style.left = `calc(${whiteIndex * whiteWidthPct}% - ${blackWidthPct / 2}%)`;
+                    key.style.width = `${blackWidthPct}%`;
+                    key.className = 'piano-key-black absolute top-2 h-[58%] bg-slate-900 hover:bg-slate-800 rounded-b-md border border-slate-950 z-10 shadow-md cursor-pointer';
+                    key.addEventListener('pointerdown', (e) => {
+                        e.stopPropagation();
+                        audio.playNote(m, 0, 0.7, 0.55);
+                        highlightPianoKeys([m], 350);
+                    });
+                    container.appendChild(key);
+                }
+            }
+        }
+
+        function highlightPianoKeys(midiList, durationMs = 600, colorClass = '!bg-cyan-400') {
+            midiList.forEach(midi => {
+                const key = document.querySelector(`#piano-container [data-midi="${midi}"]`);
+                if (key) {
+                    key.classList.add('active', colorClass);
+                    setTimeout(() => {
+                        key.classList.remove('active', colorClass);
+                    }, durationMs);
+                }
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 5. GERADORES DE EXERCÍCIOS (MELÓDICOS, HARMÔNICOS E RÍTMICOS)
+         * ============================================================================
+         */
+        function randomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function filterByLevel(items, level) {
+            if (level === 'basic') return items.filter(i => i.level === 'basic');
+            if (level === 'intermediate') return items.filter(i => i.level === 'basic' || i.level === 'intermediate');
+            return items;
+        }
+
+        function generateQuestion() {
+            clearPlaybackTimers();
+            audio.stopAll();
+            state.answered = false;
+
+            const banner = document.getElementById('feedback-banner');
+            banner.classList.add('hidden');
+
+            if (state.mode === 'intervals') {
+                const pool = filterByLevel(INTERVALS_DATA, state.level);
+                const target = randomItem(pool);
+                const rootMidi = 55 + Math.floor(Math.random() * 10); // G3 a E4
+                let dir = state.direction;
+                if (dir === 'mixed') dir = randomItem(['asc', 'desc', 'harm']);
+
+                const secondMidi = dir === 'desc' ? rootMidi - target.semitones : rootMidi + target.semitones;
+                state.currentQuestion = {
+                    type: 'intervals',
+                    target,
+                    rootMidi,
+                    secondMidi,
+                    direction: dir,
+                    options: pool
+                };
+            } else if (state.mode === 'chords') {
+                const pool = filterByLevel(CHORDS_DATA, state.level);
+                const target = randomItem(pool);
+                const rootMidi = 53 + Math.floor(Math.random() * 10); // F3 a D4
+                let dir = state.direction;
+                if (dir === 'mixed') dir = randomItem(['asc', 'harm']);
+
+                state.currentQuestion = {
+                    type: 'chords',
+                    target,
+                    rootMidi,
+                    notes: target.intervals.map(i => rootMidi + i),
+                    direction: dir === 'desc' ? 'asc' : dir,
+                    options: pool
+                };
+            } else if (state.mode === 'scales') {
+                const pool = filterByLevel(SCALES_DATA, state.level);
+                const target = randomItem(pool);
+                const rootMidi = 55 + Math.floor(Math.random() * 8);
+                let dir = state.direction;
+                if (dir === 'mixed' || dir === 'harm') dir = randomItem(['asc', 'desc']);
+
+                const rawNotes = target.intervals.map(i => rootMidi + i);
+                const notes = dir === 'desc' ? [...rawNotes].reverse() : rawNotes;
+
+                state.currentQuestion = {
+                    type: 'scales',
+                    target,
+                    rootMidi,
+                    notes,
+                    direction: dir,
+                    options: pool
+                };
+            } else if (state.mode === 'notes') {
+                const refMidi = 60; // C4
+                const scaleIntervals = state.level === 'basic'
+                    ? [0, 2, 4, 5, 7, 9, 11, 12]
+                    : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+                const chosenInterval = randomItem(scaleIntervals);
+                const targetMidi = refMidi + chosenInterval;
+
+                state.currentQuestion = {
+                    type: 'notes',
+                    refMidi,
+                    targetMidi,
+                    options: scaleIntervals.map(i => refMidi + i)
+                };
+            } else if (state.mode === 'rhythm') {
+                const meters = ['4/4', '3/4', '6/8', '2/2', '6/4'];
+                const meter = state.rhythmMeter === 'random' ? randomItem(meters) : state.rhythmMeter;
+                const barsCount = parseInt(state.rhythmBars, 10) || 2;
+                const cellsPool = filterByLevel(RHYTHM_CELLS[meter], state.level);
+
+                const createPhrase = () => {
+                    const bars = [];
+                    for (let b = 0; b < barsCount; b++) {
+                        bars.push(randomItem(cellsPool));
+                    }
+                    return bars;
+                };
+
+                const correctPhrase = createPhrase();
+                const correctSig = JSON.stringify(correctPhrase);
+                const choices = [{ phrase: correctPhrase, isCorrect: true }];
+                const seen = new Set([correctSig]);
+
+                let attempts = 0;
+                while (choices.length < 4 && attempts < 40) {
+                    attempts++;
+                    const distractor = createPhrase();
+                    const sig = JSON.stringify(distractor);
+                    if (!seen.has(sig)) {
+                        seen.add(sig);
+                        choices.push({ phrase: distractor, isCorrect: false });
+                    }
+                }
+
+                state.currentQuestion = {
+                    type: 'rhythm',
+                    meter,
+                    barsCount,
+                    correctPhrase,
+                    choices: shuffleArray(choices)
+                };
+            }
+
+            renderQuestionUI();
+        }
+
+        /**
+         * ============================================================================
+         * 6. RENDERIZAÇÃO DE INTERFACE E PARTITURAS RÍTMICAS SVG
+         * ============================================================================
+         */
+        function renderQuestionUI() {
+            const badge = document.getElementById('question-badge');
+            const prompt = document.getElementById('question-prompt');
+            const optionsGrid = document.getElementById('options-grid');
+            const rhythmGrid = document.getElementById('rhythm-options-grid');
+            const rhythmBar = document.getElementById('rhythm-status-bar');
+            const pianoSection = document.getElementById('piano-section');
+            const refBtnLabel = document.getElementById('btn-play-ref-label');
+
+            const isRhythm = state.mode === 'rhythm';
+
+            document.getElementById('ctrl-direction-wrap').classList.toggle('hidden', isRhythm || state.mode === 'notes');
+            document.getElementById('ctrl-notation-wrap').classList.toggle('hidden', state.mode !== 'notes');
+            document.getElementById('ctrl-timbre-wrap').classList.toggle('hidden', isRhythm);
+
+            document.getElementById('ctrl-rhythm-meter-wrap').classList.toggle('hidden', !isRhythm);
+            document.getElementById('ctrl-rhythm-bars-wrap').classList.toggle('hidden', !isRhythm);
+            document.getElementById('ctrl-rhythm-bpm-wrap').classList.toggle('hidden', !isRhythm);
+            document.getElementById('ctrl-rhythm-timbre-wrap').classList.toggle('hidden', !isRhythm);
+
+            optionsGrid.classList.toggle('hidden', isRhythm);
+            rhythmGrid.classList.toggle('hidden', !isRhythm);
+            rhythmBar.classList.toggle('hidden', !isRhythm);
+            pianoSection.classList.toggle('hidden', isRhythm);
+
+            if (isRhythm) {
+                refBtnLabel.textContent = 'Ouvir Pulso';
+            } else if (state.mode === 'notes') {
+                refBtnLabel.textContent = `Referência (${getNoteLabel(60, state.noteSystem)})`;
+            } else {
+                refBtnLabel.textContent = 'Nota Tônica';
+            }
+
+            if (state.mode === 'intervals') {
+                badge.textContent = 'Treino de Intervalos';
+                const dirLabel = state.currentQuestion.direction === 'harm' ? 'harmônico (simultâneo)' : (state.currentQuestion.direction === 'desc' ? 'descendente' : 'ascendente');
+                prompt.textContent = `Ouça o intervalo ${dirLabel} e identifique sua classificação:`;
+                renderChoiceButtons(state.currentQuestion.options.map(opt => ({
+                    id: String(opt.semitones),
+                    title: opt.name,
+                    subtitle: opt.short
+                })));
+            } else if (state.mode === 'chords') {
+                badge.textContent = 'Reconhecimento de Acordes';
+                prompt.textContent = 'Ouça a formação harmônica e identifique o tipo de acorde:';
+                renderChoiceButtons(state.currentQuestion.options.map(opt => ({
+                    id: opt.id,
+                    title: opt.name,
+                    subtitle: opt.short
+                })));
+            } else if (state.mode === 'scales') {
+                badge.textContent = 'Escalas & Modos Gregos';
+                prompt.textContent = 'Ouça a escala executada e identifique sua sonoridade:';
+                renderChoiceButtons(state.currentQuestion.options.map(opt => ({
+                    id: opt.id,
+                    title: opt.name,
+                    subtitle: `${opt.intervals.length - 1} notas`
+                })));
+            } else if (state.mode === 'notes') {
+                badge.textContent = 'Ditado Melódico (Ouvido Relativo)';
+                prompt.textContent = 'Compare com a nota de referência (Dó4) e identifique a nota tocada:';
+                renderChoiceButtons(state.currentQuestion.options.map(midi => ({
+                    id: String(midi),
+                    title: getNoteLabel(midi, state.noteSystem, false),
+                    subtitle: midi === 72 ? 'Oitava acima' : (midi === 60 ? 'Uníssono' : '')
+                })));
+            } else if (state.mode === 'rhythm') {
+                const q = state.currentQuestion;
+                badge.textContent = `Leitura Rítmica • Compasso ${q.meter} • ${q.barsCount} Compasso(s)`;
+                prompt.textContent = 'Ouça a contagem prévia e a frase rítmica, depois selecione a partitura correspondente:';
+                setupRhythmLeds(q.meter);
+                renderRhythmChoices(q);
+            }
+        }
+
+        function renderChoiceButtons(items) {
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            items.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.choiceId = item.id;
+                btn.className = 'choice-btn p-4 rounded-xl bg-daw-card hover:bg-slate-700/80 border border-daw-border hover:border-cyan-500/50 text-left transition flex flex-col justify-between gap-1 cursor-pointer';
+                btn.innerHTML = `
+                    <span class="font-bold text-sm sm:text-base text-white">${item.title}</span>
+                    ${item.subtitle ? `<span class="font-mono text-xs text-cyan-400">${item.subtitle}</span>` : ''}
+                `;
+                btn.addEventListener('click', () => handleAnswer(item.id));
+                grid.appendChild(btn);
+            });
+        }
+
+        function setupRhythmLeds(meter) {
+            const cfg = METER_CONFIGS[meter];
+            const ledsWrap = document.getElementById('rhythm-leds');
+            ledsWrap.innerHTML = '';
+            document.getElementById('rhythm-phase-label').textContent = 'Pronto';
+            document.getElementById('rhythm-bar-indicator').textContent = `Pulso: ${cfg.beatLabel}`;
+
+            for (let i = 0; i < cfg.beatsPerBar; i++) {
+                const led = document.createElement('span');
+                led.className = `beat-led ${i === 0 ? 'accent' : ''} w-3 h-3 rounded-full border border-slate-600 bg-slate-800 transition-all`;
+                ledsWrap.appendChild(led);
+            }
+        }
+
+        function flashBeatLed(beatIndex, phaseText, barText) {
+            const leds = document.querySelectorAll('#rhythm-leds .beat-led');
+            leds.forEach((l, idx) => l.classList.toggle('active', idx === beatIndex));
+            if (phaseText) document.getElementById('rhythm-phase-label').textContent = phaseText;
+            if (barText) document.getElementById('rhythm-bar-indicator').textContent = barText;
+        }
+
+        function buildRhythmScoreSVG(meter, phrase) {
+            const cfg = METER_CONFIGS[meter];
+            const barsPerSystem = phrase.length <= 2 ? phrase.length : (phrase.length === 4 ? 2 : 4);
+            const systemsCount = Math.ceil(phrase.length / barsPerSystem);
+            const sysHeight = 76;
+            const width = 560;
+            const height = systemsCount * sysHeight + 12;
+
+            let svg = `<svg viewBox="0 0 ${width} ${height}" class="w-full h-auto block select-none">`;
+
+            for (let s = 0; s < systemsCount; s++) {
+                const yLine = s * sysHeight + 44;
+                const startX = 16;
+                const endX = width - 16;
+
+                // Linha percussiva central
+                svg += `<line x1="${startX}" y1="${yLine}" x2="${endX}" y2="${yLine}" stroke="#64748b" stroke-width="1.5"/>`;
+
+                let cursorX = startX + 8;
+                if (s === 0) {
+                    // Fórmula de compasso no início do primeiro sistema
+                    svg += `<text x="${cursorX + 8}" y="${yLine - 7}" fill="#22d3ee" font-family="JetBrains Mono, monospace" font-weight="700" font-size="16" text-anchor="middle">${cfg.num}</text>`;
+                    svg += `<text x="${cursorX + 8}" y="${yLine + 17}" fill="#22d3ee" font-family="JetBrains Mono, monospace" font-weight="700" font-size="16" text-anchor="middle">${cfg.den}</text>`;
+                    cursorX += 28;
+                }
+
+                const barsInThisSystem = phrase.slice(s * barsPerSystem, (s + 1) * barsPerSystem);
+                const barWidth = (endX - cursorX) / barsInThisSystem.length;
+
+                barsInThisSystem.forEach((barObj, bIdx) => {
+                    const globalBarIndex = s * barsPerSystem + bIdx;
+                    const barStartX = cursorX + bIdx * barWidth;
+
+                    if (globalBarIndex > 0) {
+                        svg += `<text x="${barStartX + 4}" y="${yLine - 24}" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10">${globalBarIndex + 1}</text>`;
+                    }
+
+                    const totalDur = barObj.events.reduce((acc, ev) => acc + ev.dur, 0);
+                    let evX = barStartX + 16;
+                    const usableW = barWidth - 26;
+
+                    barObj.events.forEach(ev => {
+                        const slotW = (ev.dur / totalDur) * usableW;
+                        const isDotted = Math.abs(ev.dur - 3) < 0.01 || Math.abs(ev.dur - 1.5) < 0.01 || Math.abs(ev.dur - 0.75) < 0.01;
+                        const baseDur = isDotted ? ev.dur / 1.5 : ev.dur;
+
+                        if (ev.rest) {
+                            svg += `<text x="${evX + 6}" y="${yLine + 5}" fill="#94a3b8" font-family="serif" font-size="18" font-weight="bold">𝄽</text>`;
+                        } else {
+                            const isOpenHead = baseDur >= 2;
+                            const hasStem = baseDur < 4;
+                            const flags = baseDur === 0.5 ? 1 : (baseDur === 0.25 ? 2 : 0);
+
+                            svg += `<ellipse cx="${evX + 6}" cy="${yLine}" rx="6.2" ry="4.5" transform="rotate(-18 ${evX + 6} ${yLine})" fill="${isOpenHead ? 'none' : '#f8fafc'}" stroke="#f8fafc" stroke-width="1.8"/>`;
+
+                            if (hasStem) {
+                                svg += `<line x1="${evX + 11.5}" y1="${yLine}" x2="${evX + 11.5}" y2="${yLine - 27}" stroke="#f8fafc" stroke-width="1.7"/>`;
+                            }
+                            if (flags >= 1) {
+                                svg += `<path d="M ${evX + 11.5} ${yLine - 27} Q ${evX + 20} ${yLine - 21} ${evX + 18} ${yLine - 13}" fill="none" stroke="#f8fafc" stroke-width="1.8"/>`;
+                            }
+                            if (flags >= 2) {
+                                svg += `<path d="M ${evX + 11.5} ${yLine - 21} Q ${evX + 20} ${yLine - 15} ${evX + 18} ${yLine - 7}" fill="none" stroke="#f8fafc" stroke-width="1.8"/>`;
+                            }
+                            if (isDotted) {
+                                svg += `<circle cx="${evX + 17}" cy="${yLine - 3}" r="1.8" fill="#22d3ee"/>`;
+                            }
+                        }
+                        evX += slotW;
+                    });
+
+                    // Barra de compasso final
+                    const barEndX = barStartX + barWidth;
+                    if (globalBarIndex === phrase.length - 1) {
+                        svg += `<line x1="${barEndX - 4}" y1="${yLine - 14}" x2="${barEndX - 4}" y2="${yLine + 14}" stroke="#94a3b8" stroke-width="1.4"/>`;
+                        svg += `<line x1="${barEndX}" y1="${yLine - 14}" x2="${barEndX}" y2="${yLine + 14}" stroke="#f8fafc" stroke-width="3"/>`;
+                    } else {
+                        svg += `<line x1="${barEndX}" y1="${yLine - 14}" x2="${barEndX}" y2="${yLine + 14}" stroke="#94a3b8" stroke-width="1.5"/>`;
+                    }
+                });
+            }
+
+            svg += `</svg>`;
+            return svg;
+        }
+
+        function renderRhythmChoices(question) {
+            const grid = document.getElementById('rhythm-options-grid');
+            grid.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            question.choices.forEach((choice, idx) => {
+                const card = document.createElement('div');
+                card.dataset.choiceIdx = idx;
+                card.className = 'rhythm-card p-3.5 rounded-2xl bg-daw-card hover:bg-slate-800/90 border border-daw-border hover:border-cyan-500/50 transition flex flex-col gap-2 cursor-pointer';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-2 font-mono text-xs font-bold text-cyan-300">
+                            <span class="w-6 h-6 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">${letters[idx]}</span>
+                            Opção ${letters[idx]}
+                        </span>
+                        <button type="button" class="btn-audition-rhythm hidden px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold text-white flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="volume-2" class="w-3 h-3"></i> Ouvir esta
+                        </button>
+                    </div>
+                    <div class="bg-daw-bg/90 border border-daw-border/80 rounded-xl p-2 overflow-hidden">
+                        ${buildRhythmScoreSVG(question.meter, choice.phrase)}
+                    </div>
+                `;
+
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.btn-audition-rhythm')) {
+                        e.stopPropagation();
+                        playRhythmPhrase(question.meter, choice.phrase, false);
+                        return;
+                    }
+                    handleRhythmAnswer(idx);
+                });
+
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        /**
+         * ============================================================================
+         * 7. REPRODUÇÃO SONORA DOS EXERCÍCIOS
+         * ============================================================================
+         */
+        function clearPlaybackTimers() {
+            state.playbackTimers.forEach(t => clearTimeout(t));
+            state.playbackTimers = [];
+            state.isPlaying = false;
+        }
+
+        function playReferenceSound() {
+            const q = state.currentQuestion;
+            if (!q) return;
+            clearPlaybackTimers();
+            audio.stopAll();
+
+            if (q.type === 'rhythm') {
+                const cfg = METER_CONFIGS[q.meter];
+                const secPerBeat = 60 / state.rhythmBpm;
+                for (let b = 0; b < cfg.beatsPerBar; b++) {
+                    const offset = b * secPerBeat;
+                    audio.playMetronomeClick(offset, b === 0);
+                    const t = setTimeout(() => {
+                        flashBeatLed(b, 'Pulso de Referência', `${cfg.beatsPerBar} pulsos / compasso`);
+                    }, offset * 1000);
+                    state.playbackTimers.push(t);
+                }
+                const endT = setTimeout(() => flashBeatLed(-1, 'Pronto', `Pulso: ${cfg.beatLabel}`), cfg.beatsPerBar * secPerBeat * 1000 + 200);
+                state.playbackTimers.push(endT);
+                return;
+            }
+
+            const refMidi = q.refMidi || q.rootMidi || 60;
+            audio.playNote(refMidi, 0, 0.9, 0.65);
+            highlightPianoKeys([refMidi], 750, '!bg-amber-400');
+        }
+
+        function playCurrentQuestion() {
+            const q = state.currentQuestion;
+            if (!q) return;
+            clearPlaybackTimers();
+            audio.stopAll();
+
+            if (q.type === 'intervals') {
+                if (q.direction === 'harm') {
+                    audio.playNote(q.rootMidi, 0, 1.25, 0.6);
+                    audio.playNote(q.secondMidi, 0, 1.25, 0.6);
+                    if (state.answered) highlightPianoKeys([q.rootMidi, q.secondMidi], 1000);
+                } else {
+                    audio.playNote(q.rootMidi, 0, 0.75, 0.65);
+                    audio.playNote(q.secondMidi, 0.65, 0.95, 0.65);
+                    if (state.answered) {
+                        highlightPianoKeys([q.rootMidi], 550);
+                        const t = setTimeout(() => highlightPianoKeys([q.secondMidi], 750), 650);
+                        state.playbackTimers.push(t);
+                    }
+                }
+            } else if (q.type === 'chords') {
+                if (q.direction === 'harm') {
+                    q.notes.forEach(m => audio.playNote(m, 0, 1.4, 0.52));
+                    if (state.answered) highlightPianoKeys(q.notes, 1100);
+                } else {
+                    q.notes.forEach((m, idx) => {
+                        audio.playNote(m, idx * 0.35, 0.9, 0.6);
+                        if (state.answered) {
+                            const t = setTimeout(() => highlightPianoKeys([m], 350), idx * 350);
+                            state.playbackTimers.push(t);
+                        }
+                    });
+                }
+            } else if (q.type === 'scales') {
+                q.notes.forEach((m, idx) => {
+                    audio.playNote(m, idx * 0.32, 0.45, 0.62);
+                    if (state.answered) {
+                        const t = setTimeout(() => highlightPianoKeys([m], 280), idx * 320);
+                        state.playbackTimers.push(t);
+                    }
+                });
+            } else if (q.type === 'notes') {
+                audio.playNote(q.refMidi, 0, 0.75, 0.6);
+                highlightPianoKeys([q.refMidi], 650, '!bg-amber-400');
+
+                audio.playNote(q.targetMidi, 0.85, 0.95, 0.68);
+                if (state.answered) {
+                    const t = setTimeout(() => highlightPianoKeys([q.targetMidi], 800), 850);
+                    state.playbackTimers.push(t);
+                }
+            } else if (q.type === 'rhythm') {
+                playRhythmPhrase(q.meter, q.correctPhrase, true);
+            }
+        }
+
+        function playRhythmPhrase(meter, phrase, withCountIn = true) {
+            clearPlaybackTimers();
+            audio.stopAll();
+
+            const cfg = METER_CONFIGS[meter];
+            const secPerBeat = 60 / state.rhythmBpm;
+            const secPerQuarter = secPerBeat / cfg.beatUnitBeats;
+
+            let offset = 0;
+
+            // Contagem prévia (1 compasso)
+            if (withCountIn) {
+                for (let b = 0; b < cfg.beatsPerBar; b++) {
+                    const clickTime = offset + b * secPerBeat;
+                    audio.playMetronomeClick(clickTime, b === 0);
+                    const t = setTimeout(() => {
+                        flashBeatLed(b, 'Contagem Prévia...', `Tempo ${b + 1}/${cfg.beatsPerBar}`);
+                    }, clickTime * 1000);
+                    state.playbackTimers.push(t);
+                }
+                offset += cfg.beatsPerBar * secPerBeat;
+            }
+
+            // Execução de cada compasso da frase
+            phrase.forEach((barObj, barIdx) => {
+                // Pulso de metrônomo discreto + LEDs do compasso
+                for (let b = 0; b < cfg.beatsPerBar; b++) {
+                    const beatTime = offset + b * secPerBeat;
+                    audio.playMetronomeClick(beatTime, b === 0);
+                    const t = setTimeout(() => {
+                        flashBeatLed(b, 'Executando Frase', `Compasso ${barIdx + 1} de ${phrase.length}`);
+                    }, beatTime * 1000);
+                    state.playbackTimers.push(t);
+                }
+
+                // Eventos rítmicos
+                let barCursor = 0;
+                barObj.events.forEach((ev, evIdx) => {
+                    if (!ev.rest) {
+                        audio.playRhythmHit(offset + barCursor, evIdx === 0);
+                    }
+                    barCursor += ev.dur * secPerQuarter;
+                });
+
+                offset += cfg.beatsPerBar * secPerBeat;
+            });
+
+            const finishTimer = setTimeout(() => {
+                flashBeatLed(-1, 'Concluído', `Compasso ${meter}`);
+            }, offset * 1000 + 180);
+            state.playbackTimers.push(finishTimer);
+        }
+
+        /**
+         * ============================================================================
+         * 8. VALIDAÇÃO DE RESPOSTAS E PLACAR
+         * ============================================================================
+         */
+        function handleAnswer(selectedId) {
+            if (state.answered) return;
+            const q = state.currentQuestion;
+            let isCorrect = false;
+            let correctId = '';
+            let explanation = '';
+
+            if (q.type === 'intervals') {
+                correctId = String(q.target.semitones);
+                isCorrect = selectedId === correctId;
+                explanation = `${q.target.name} (${q.target.short}) — ${getNoteLabel(q.rootMidi, state.noteSystem)} → ${getNoteLabel(q.secondMidi, state.noteSystem)}`;
+                highlightPianoKeys([q.rootMidi, q.secondMidi], 1400);
+            } else if (q.type === 'chords') {
+                correctId = q.target.id;
+                isCorrect = selectedId === correctId;
+                explanation = `${q.target.name} (${q.notes.map(m => getNoteLabel(m, state.noteSystem)).join(' – ')})`;
+                highlightPianoKeys(q.notes, 1400);
+            } else if (q.type === 'scales') {
+                correctId = q.target.id;
+                isCorrect = selectedId === correctId;
+                explanation = `${q.target.name} a partir de ${getNoteLabel(q.rootMidi, state.noteSystem)}`;
+                highlightPianoKeys(q.notes, 1400);
+            } else if (q.type === 'notes') {
+                correctId = String(q.targetMidi);
+                isCorrect = selectedId === correctId;
+                explanation = `A nota tocada foi ${getNoteLabel(q.targetMidi, state.noteSystem, true)}`;
+                highlightPianoKeys([q.targetMidi], 1400);
+            }
+
+            state.answered = true;
+
+            document.querySelectorAll('#options-grid .choice-btn').forEach(btn => {
+                const cid = btn.dataset.choiceId;
+                btn.classList.remove('hover:bg-slate-700/80', 'hover:border-cyan-500/50');
+                if (cid === correctId) {
+                    btn.classList.add('!bg-emerald-500/20', '!border-emerald-500', 'text-emerald-200');
+                } else if (cid === selectedId && !isCorrect) {
+                    btn.classList.add('!bg-rose-500/20', '!border-rose-500', 'text-rose-200');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            registerAnswerResult(isCorrect, explanation);
+        }
+
+        function handleRhythmAnswer(selectedIdx) {
+            if (state.answered) return;
+            const q = state.currentQuestion;
+            const chosen = q.choices[selectedIdx];
+            const isCorrect = Boolean(chosen && chosen.isCorrect);
+            const letters = ['A', 'B', 'C', 'D'];
+            const correctIdx = q.choices.findIndex(c => c.isCorrect);
+
+            state.answered = true;
+
+            document.querySelectorAll('#rhythm-options-grid .rhythm-card').forEach((card, idx) => {
+                const auditionBtn = card.querySelector('.btn-audition-rhythm');
+                if (auditionBtn) auditionBtn.classList.remove('hidden');
+
+                if (idx === correctIdx) {
+                    card.classList.add('!bg-emerald-500/15', '!border-emerald-500');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    card.classList.add('!bg-rose-500/15', '!border-rose-500');
+                } else {
+                    card.classList.add('opacity-70');
+                }
+            });
+
+            registerAnswerResult(isCorrect, `A leitura correta é a Opção ${letters[correctIdx]}. Clique em "Ouvir esta" nos cartões para comparar.`);
+        }
+
+        function registerAnswerResult(isCorrect, explanation) {
+            if (!state.stats.byMode[state.mode]) {
+                state.stats.byMode[state.mode] = { correct: 0, total: 0 };
+            }
+            state.stats.byMode[state.mode].total++;
+
+            if (isCorrect) {
+                state.stats.correct++;
+                state.stats.streak++;
+                state.stats.byMode[state.mode].correct++;
+                if (state.stats.streak > state.stats.best) {
+                    state.stats.best = state.stats.streak;
+                }
+            } else {
+                state.stats.wrong++;
+                state.stats.streak = 0;
+            }
+
+            updateStatsUI();
+            syncActiveStudentProgress();
+            audio.playFeedbackSound(isCorrect);
+
+            const banner = document.getElementById('feedback-banner');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const detail = document.getElementById('feedback-detail');
+
+            banner.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/40', 'bg-rose-500/10', 'border-rose-500/40');
+            if (isCorrect) {
+                banner.classList.add('bg-emerald-500/10', 'border-emerald-500/40');
+                icon.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>`;
+                title.className = 'font-bold text-sm sm:text-base text-emerald-300';
+                title.textContent = 'Resposta Correta!';
+            } else {
+                banner.classList.add('bg-rose-500/10', 'border-rose-500/40');
+                icon.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-400"></i>`;
+                title.className = 'font-bold text-sm sm:text-base text-rose-300';
+                title.textContent = 'Não foi dessa vez';
+            }
+            detail.textContent = explanation;
+            lucide.createIcons();
+        }
+
+        function updateStatsUI() {
+            const { correct, wrong, streak, best } = state.stats;
+            const total = correct + wrong;
+            const accuracy = total === 0 ? 0 : Math.round((correct / total) * 100);
+
+            document.getElementById('stat-correct').textContent = correct;
+            document.getElementById('stat-wrong').textContent = wrong;
+            document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('stat-streak').textContent = streak;
+            document.getElementById('stat-best').textContent = best;
+        }
+
+        /**
+         * ============================================================================
+         * 8B. GESTÃO DE PERFIL DE ALUNOS E PAINEL DO PROFESSOR
+         * ============================================================================
+         */
+        function slugifyStudentId(name) {
+            return name
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_|_$/g, '') || ('aluno_' + Date.now());
+        }
+
+        function createEmptyStats() {
+            return {
+                correct: 0,
+                wrong: 0,
+                streak: 0,
+                best: 0,
+                byMode: {
+                    intervals: { correct: 0, total: 0 },
+                    chords:    { correct: 0, total: 0 },
+                    scales:    { correct: 0, total: 0 },
+                    notes:     { correct: 0, total: 0 },
+                    rhythm:    { correct: 0, total: 0 }
+                }
+            };
+        }
+
+        function selectOrRegisterStudent(name, group = '') {
+            const cleanName = name.trim();
+            if (!cleanName) return;
+            const id = slugifyStudentId(cleanName);
+            const existing = state.allStudents.find(s => s.id === id);
+
+            state.activeStudent = {
+                id,
+                name: existing ? existing.name : cleanName,
+                group: group.trim() || (existing ? existing.group : '')
+            };
+
+            if (existing) {
+                state.stats = {
+                    correct: existing.correct || 0,
+                    wrong: existing.wrong || 0,
+                    streak: existing.streak || 0,
+                    best: existing.best || 0,
+                    byMode: {
+                        intervals: existing.byMode?.intervals || { correct: 0, total: 0 },
+                        chords:    existing.byMode?.chords    || { correct: 0, total: 0 },
+                        scales:    existing.byMode?.scales    || { correct: 0, total: 0 },
+                        notes:     existing.byMode?.notes     || { correct: 0, total: 0 },
+                        rhythm:    existing.byMode?.rhythm    || { correct: 0, total: 0 }
+                    }
+                };
+            } else {
+                state.stats = createEmptyStats();
+            }
+
+            document.getElementById('active-student-name').textContent = state.activeStudent.name;
+            updateStatsUI();
+            syncActiveStudentProgress();
+            closeStudentModal();
+        }
+
+        function syncActiveStudentProgress() {
+            if (!state.activeStudent || !window.saveStudentRecordToCloud) return;
+            const total = state.stats.correct + state.stats.wrong;
+            const accuracy = total === 0 ? 0 : Math.round((state.stats.correct / total) * 100);
+
+            window.saveStudentRecordToCloud({
+                id: state.activeStudent.id,
+                name: state.activeStudent.name,
+                group: state.activeStudent.group || '',
+                correct: state.stats.correct,
+                wrong: state.stats.wrong,
+                total,
+                accuracy,
+                streak: state.stats.streak,
+                best: state.stats.best,
+                byMode: state.stats.byMode,
+                updatedAt: Date.now()
+            });
+        }
+
+        window.onStudentsListUpdated = function(studentsList) {
+            state.allStudents = studentsList;
+            renderExistingStudentsQuickList();
+            renderTeacherDashboard();
+        };
+
+        function openStudentModal() {
+            renderExistingStudentsQuickList();
+            document.getElementById('modal-student').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-student-name').focus(), 60);
+        }
+
+        function closeStudentModal() {
+            document.getElementById('modal-student').classList.add('hidden');
+        }
+
+        function renderExistingStudentsQuickList() {
+            const wrap = document.getElementById('existing-students-wrap');
+            const listEl = document.getElementById('existing-students-list');
+            if (!wrap || !listEl) return;
+
+            if (!state.allStudents || state.allStudents.length === 0) {
+                wrap.classList.add('hidden');
+                return;
+            }
+
+            wrap.classList.remove('hidden');
+            listEl.innerHTML = '';
+            state.allStudents.forEach(st => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl bg-daw-bg hover:bg-slate-800 border border-daw-border text-left transition cursor-pointer';
+                btn.innerHTML = `
+                    <div>
+                        <span class="text-xs sm:text-sm font-semibold text-white">${st.name}</span>
+                        ${st.group ? `<span class="block text-[11px] text-slate-400">${st.group}</span>` : ''}
+                    </div>
+                    <span class="font-mono text-xs text-cyan-400">${st.correct || 0}/${st.total || 0} (${st.accuracy || 0}%)</span>
+                `;
+                btn.addEventListener('click', () => {
+                    selectOrRegisterStudent(st.name, st.group || '');
+                });
+                listEl.appendChild(btn);
+            });
+        }
+
+        function openTeacherDashboard() {
+            renderTeacherDashboard();
+            document.getElementById('modal-teacher').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeTeacherDashboard() {
+            document.getElementById('modal-teacher').classList.add('hidden');
+        }
+
+        function formatRelativeTime(timestamp) {
+            if (!timestamp) return '—';
+            const diffMin = Math.floor((Date.now() - timestamp) / 60000);
+            if (diffMin < 1) return 'Agora mesmo';
+            if (diffMin < 60) return `Há ${diffMin} min`;
+            const diffHours = Math.floor(diffMin / 60);
+            if (diffHours < 24) return `Há ${diffHours}h`;
+            const d = new Date(timestamp);
+            return d.toLocaleDateString('pt-BR');
+        }
+
+        function renderTeacherDashboard() {
+            const students = state.allStudents || [];
+            const emptyEl = document.getElementById('teacher-empty-state');
+            const tableWrap = document.getElementById('teacher-table-wrap');
+            const tbody = document.getElementById('teacher-students-tbody');
+
+            document.getElementById('teacher-total-students').textContent = students.length;
+            const totalExercises = students.reduce((acc, s) => acc + (s.total || 0), 0);
+            document.getElementById('teacher-total-exercises').textContent = totalExercises;
+
+            const activeStudents = students.filter(s => (s.total || 0) > 0);
+            const avgAcc = activeStudents.length === 0
+                ? 0
+                : Math.round(activeStudents.reduce((acc, s) => acc + (s.accuracy || 0), 0) / activeStudents.length);
+            document.getElementById('teacher-avg-accuracy').textContent = `${avgAcc}%`;
+
+            if (students.length === 0) {
+                emptyEl.classList.remove('hidden');
+                tableWrap.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            tableWrap.classList.remove('hidden');
+            tbody.innerHTML = '';
+
+            const modeLabels = [
+                { key: 'intervals', short: 'Int' },
+                { key: 'chords',    short: 'Aco' },
+                { key: 'scales',    short: 'Esc' },
+                { key: 'notes',     short: 'Mel' },
+                { key: 'rhythm',    short: 'Rit' }
+            ];
+
+            students.forEach(st => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition';
+
+                const badgesHtml = modeLabels.map(m => {
+                    const mData = st.byMode?.[m.key] || { correct: 0, total: 0 };
+                    const hasData = mData.total > 0;
+                    return `<span title="${m.key}: ${mData.correct}/${mData.total}" class="inline-block px-1.5 py-0.5 rounded text-[10px] font-mono ${hasData ? 'bg-slate-800 text-cyan-300 border border-slate-700' : 'bg-daw-bg text-slate-600'}">${m.short}: ${mData.correct}/${mData.total}</span>`;
+                }).join(' ');
+
+                tr.innerHTML = `
+                    <td class="py-3 px-3">
+                        <div class="font-semibold text-white">${st.name}</div>
+                        <div class="text-[11px] text-slate-400">${st.group || 'Sem turma'}</div>
+                    </td>
+                    <td class="py-3 px-3 text-center font-mono text-slate-200">${st.correct || 0} / ${st.total || 0}</td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="px-2 py-0.5 rounded-full font-mono text-xs font-bold ${(st.accuracy || 0) >= 75 ? 'bg-emerald-500/20 text-emerald-300' : (st.accuracy || 0) >= 50 ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'}">${st.accuracy || 0}%</span>
+                    </td>
+                    <td class="py-3 px-3 text-center font-mono text-amber-400">${st.best || 0}</td>
+                    <td class="py-3 px-3"><div class="flex flex-wrap gap-1">${badgesHtml}</div></td>
+                    <td class="py-3 px-3 text-right text-xs text-slate-400">${formatRelativeTime(st.updatedAt)}</td>
+                    <td class="py-3 px-2 text-center">
+                        <button type="button" data-delete-id="${st.id}" data-delete-name="${st.name}" class="btn-delete-student p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer" title="Excluir registro">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.querySelectorAll('.btn-delete-student').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.pendingDeleteStudentId = btn.dataset.deleteId;
+                    document.getElementById('delete-student-target-name').textContent = btn.dataset.deleteName;
+                    document.getElementById('modal-confirm-delete').classList.remove('hidden');
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        function exportStudentsCSV() {
+            const students = state.allStudents || [];
+            if (students.length === 0) return;
+
+            const headers = ['Aluno', 'Turma/Instrumento', 'Acertos', 'Erros', 'Total', 'Precisao (%)', 'Maior Sequencia', 'Intervalos', 'Acordes', 'Escalas', 'Ditado Melodico', 'Leitura Ritmica'];
+            const rows = students.map(s => {
+                const bm = s.byMode || {};
+                const fmt = (k) => `${bm[k]?.correct || 0}/${bm[k]?.total || 0}`;
+                return [
+                    `"${(s.name || '').replace(/"/g, '""')}"`,
+                    `"${(s.group || '').replace(/"/g, '""')}"`,
+                    s.correct || 0,
+                    s.wrong || 0,
+                    s.total || 0,
+                    s.accuracy || 0,
+                    s.best || 0,
+                    fmt('intervals'),
+                    fmt('chords'),
+                    fmt('scales'),
+                    fmt('notes'),
+                    fmt('rhythm')
+                ].join(';');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `relatorio_percepcao_musical_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        /**
+         * ============================================================================
+         * 9. INICIALIZAÇÃO E EVENTOS DA INTERFACE
+         * ============================================================================
+         */
+        function switchMode(newMode) {
+            state.mode = newMode;
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                const isActive = tab.dataset.mode === newMode;
+                tab.classList.toggle('border-cyan-500/50', isActive);
+                tab.classList.toggle('bg-cyan-500/15', isActive);
+                tab.classList.toggle('text-cyan-300', isActive);
+                tab.classList.toggle('border-daw-border', !isActive);
+                tab.classList.toggle('bg-daw-panel', !isActive);
+                tab.classList.toggle('text-slate-300', !isActive);
+            });
+            generateQuestion();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            buildPiano();
+
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+            });
+
+            document.getElementById('select-level').addEventListener('change', (e) => {
+                state.level = e.target.value;
+                generateQuestion();
+            });
+
+            document.getElementById('select-direction').addEventListener('change', (e) => {
+                state.direction = e.target.value;
+                generateQuestion();
+            });
+
+            document.getElementById('select-notation').addEventListener('change', (e) => {
+                state.noteSystem = e.target.value;
+                renderQuestionUI();
+            });
+
+            document.getElementById('select-meter').addEventListener('change', (e) => {
+                state.rhythmMeter = e.target.value;
+                generateQuestion();
+            });
+
+            document.getElementById('select-bars').addEventListener('change', (e) => {
+                state.rhythmBars = parseInt(e.target.value, 10);
+                generateQuestion();
+            });
+
+            document.getElementById('select-bpm').addEventListener('change', (e) => {
+                state.rhythmBpm = parseInt(e.target.value, 10);
+            });
+
+            document.getElementById('select-timbre').addEventListener('change', (e) => {
+                audio.timbre = e.target.value;
+                playReferenceSound();
+            });
+
+            document.getElementById('select-rhythm-timbre').addEventListener('change', (e) => {
+                audio.rhythmTimbre = e.target.value;
+                audio.playRhythmHit(0, true);
+            });
+
+            document.getElementById('btn-play-ref').addEventListener('click', playReferenceSound);
+            document.getElementById('btn-play-question').addEventListener('click', playCurrentQuestion);
+            document.getElementById('btn-next-question').addEventListener('click', () => {
+                generateQuestion();
+                playCurrentQuestion();
+            });
+            document.getElementById('btn-banner-next').addEventListener('click', () => {
+                generateQuestion();
+                playCurrentQuestion();
+            });
+
+            document.getElementById('btn-reset-stats').addEventListener('click', () => {
+                state.stats = createEmptyStats();
+                updateStatsUI();
+                syncActiveStudentProgress();
+            });
+
+            // Eventos de Perfil do Aluno e Painel do Professor
+            document.getElementById('btn-student-profile').addEventListener('click', openStudentModal);
+            document.getElementById('btn-close-student-modal').addEventListener('click', closeStudentModal);
+            document.getElementById('btn-guest-mode').addEventListener('click', () => {
+                state.activeStudent = null;
+                document.getElementById('active-student-name').textContent = 'Visitante';
+                closeStudentModal();
+            });
+
+            document.getElementById('form-student').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nameVal = document.getElementById('input-student-name').value;
+                const classVal = document.getElementById('input-student-class').value;
+                selectOrRegisterStudent(nameVal, classVal);
+                document.getElementById('input-student-name').value = '';
+                document.getElementById('input-student-class').value = '';
+            });
+
+            document.getElementById('btn-teacher-dashboard').addEventListener('click', openTeacherDashboard);
+            document.getElementById('btn-close-teacher-modal').addEventListener('click', closeTeacherDashboard);
+            document.getElementById('btn-export-csv').addEventListener('click', exportStudentsCSV);
+
+            document.getElementById('btn-cancel-delete').addEventListener('click', () => {
+                state.pendingDeleteStudentId = null;
+                document.getElementById('modal-confirm-delete').classList.add('hidden');
+            });
+
+            document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+                if (state.pendingDeleteStudentId && window.deleteStudentRecordFromCloud) {
+                    window.deleteStudentRecordFromCloud(state.pendingDeleteStudentId);
+                }
+                state.pendingDeleteStudentId = null;
+                document.getElementById('modal-confirm-delete').classList.add('hidden');
+            });
+
+            // Atalhos de Teclado (Espaço = Ouvir Novamente, Enter/N = Próximo)
+            window.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+                if (!document.getElementById('modal-student').classList.contains('hidden')) return;
+                if (!document.getElementById('modal-teacher').classList.contains('hidden')) return;
+
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    playCurrentQuestion();
+                } else if (e.code === 'Enter' || e.key.toLowerCase() === 'n') {
+                    e.preventDefault();
+                    generateQuestion();
+                    playCurrentQuestion();
+                }
+            });
+
+            switchMode('intervals');
+            openStudentModal();
+        });
+    </script>
+</body>
+</html>
