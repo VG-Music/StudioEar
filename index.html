@@ -356,6 +356,16 @@
                     </select>
                 </div>
 
+                <!-- Extensão / Oitavas -->
+                <div id="ctrl-octaves-wrap" class="flex flex-col gap-1">
+                    <label for="select-octaves" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Oitavas</label>
+                    <select id="select-octaves" class="bg-daw-bg border border-daw-border rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="1">1 Oitava (C4–C5)</option>
+                        <option value="2">2 Oitavas (C3–C5)</option>
+                        <option value="3">3 Oitavas (C3–C6)</option>
+                    </select>
+                </div>
+
                 <!-- Controles Específicos do Modo Rítmico -->
                 <div id="ctrl-rhythm-meter-wrap" class="hidden flex flex-col gap-1">
                     <label for="select-meter" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Compasso</label>
@@ -1148,6 +1158,7 @@
             level: 'basic',
             direction: 'asc',
             noteSystem: 'both',
+            octaves: 1,
             rhythmMeter: '4/4',
             rhythmBars: 2,
             rhythmBpm: 90,
@@ -1279,10 +1290,17 @@
             const banner = document.getElementById('feedback-banner');
             banner.classList.add('hidden');
 
+            const getOctaveSpanNotes = () => {
+                if (state.octaves === 1) return { minRoot: 60, maxRoot: 60, extraOctaves: [0] };
+                if (state.octaves === 2) return { minRoot: 48, maxRoot: 60, extraOctaves: [-12, 0] };
+                return { minRoot: 48, maxRoot: 72, extraOctaves: [-12, 0, 12] };
+            };
+
             if (state.mode === 'intervals') {
                 const pool = filterByLevel(INTERVALS_DATA, state.level);
                 const target = randomItem(pool);
-                const rootMidi = 55 + Math.floor(Math.random() * 10); // G3 a E4
+                const { minRoot, maxRoot } = getOctaveSpanNotes();
+                const rootMidi = minRoot + Math.floor(Math.random() * (maxRoot - minRoot + 12));
                 let dir = state.direction;
                 if (dir === 'mixed') dir = randomItem(['asc', 'desc', 'harm']);
 
@@ -1298,7 +1316,8 @@
             } else if (state.mode === 'chords') {
                 const pool = filterByLevel(CHORDS_DATA, state.level);
                 const target = randomItem(pool);
-                const rootMidi = 53 + Math.floor(Math.random() * 10); // F3 a D4
+                const { minRoot, maxRoot } = getOctaveSpanNotes();
+                const rootMidi = minRoot + Math.floor(Math.random() * (maxRoot - minRoot + 10));
                 let dir = state.direction;
                 if (dir === 'mixed') dir = randomItem(['asc', 'harm']);
 
@@ -1313,7 +1332,8 @@
             } else if (state.mode === 'scales') {
                 const pool = filterByLevel(SCALES_DATA, state.level);
                 const target = randomItem(pool);
-                const rootMidi = 55 + Math.floor(Math.random() * 8);
+                const { minRoot, maxRoot } = getOctaveSpanNotes();
+                const rootMidi = minRoot + Math.floor(Math.random() * (maxRoot - minRoot + 8));
                 let dir = state.direction;
                 if (dir === 'mixed' || dir === 'harm') dir = randomItem(['asc', 'desc']);
 
@@ -1334,8 +1354,10 @@
                     ? [0, 2, 4, 5, 7, 9, 11, 12]
                     : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
+                const { extraOctaves } = getOctaveSpanNotes();
                 const chosenInterval = randomItem(scaleIntervals);
-                const targetMidi = refMidi + chosenInterval;
+                const octaveShift = randomItem(extraOctaves);
+                const targetMidi = refMidi + chosenInterval + octaveShift;
 
                 state.currentQuestion = {
                     type: 'notes',
@@ -1403,6 +1425,7 @@
 
             document.getElementById('ctrl-direction-wrap').classList.toggle('hidden', isRhythm || state.mode === 'notes');
             document.getElementById('ctrl-notation-wrap').classList.toggle('hidden', state.mode !== 'notes');
+            document.getElementById('ctrl-octaves-wrap').classList.toggle('hidden', isRhythm);
             document.getElementById('ctrl-timbre-wrap').classList.toggle('hidden', isRhythm);
 
             document.getElementById('ctrl-rhythm-meter-wrap').classList.toggle('hidden', !isRhythm);
@@ -1449,12 +1472,12 @@
                     subtitle: `${opt.intervals.length - 1} notas`
                 })));
             } else if (state.mode === 'notes') {
-                badge.textContent = 'Ditado Melódico (Ouvido Relativo)';
-                prompt.textContent = 'Compare com a nota de referência (Dó4) e identifique a nota tocada:';
+                badge.textContent = `Ditado Melódico • ${state.octaves} Oitava(s)`;
+                prompt.textContent = 'Compare com a nota de referência (Dó4) e identifique o nome da nota tocada:';
                 renderChoiceButtons(state.currentQuestion.options.map(midi => ({
-                    id: String(midi),
+                    id: String(midi % 12),
                     title: getNoteLabel(midi, state.noteSystem, false),
-                    subtitle: midi === 72 ? 'Oitava acima' : (midi === 60 ? 'Uníssono' : '')
+                    subtitle: midi === 72 ? 'Oitava' : (midi === 60 ? 'Tônica' : '')
                 })));
             } else if (state.mode === 'rhythm') {
                 const q = state.currentQuestion;
@@ -1802,7 +1825,7 @@
                 explanation = `${q.target.name} a partir de ${getNoteLabel(q.rootMidi, state.noteSystem)}`;
                 highlightPianoKeys(q.notes, 1400);
             } else if (q.type === 'notes') {
-                correctId = String(q.targetMidi);
+                correctId = String(q.targetMidi % 12);
                 isCorrect = selectedId === correctId;
                 explanation = `A nota tocada foi ${getNoteLabel(q.targetMidi, state.noteSystem, true)}`;
                 highlightPianoKeys([q.targetMidi], 1400);
@@ -2211,6 +2234,11 @@
             document.getElementById('select-notation').addEventListener('change', (e) => {
                 state.noteSystem = e.target.value;
                 renderQuestionUI();
+            });
+
+            document.getElementById('select-octaves').addEventListener('change', (e) => {
+                state.octaves = parseInt(e.target.value, 10) || 1;
+                generateQuestion();
             });
 
             document.getElementById('select-meter').addEventListener('change', (e) => {
