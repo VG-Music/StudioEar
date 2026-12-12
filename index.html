@@ -887,9 +887,20 @@
                     this.reverbNode.connect(this.reverbGain);
                     this.reverbGain.connect(this.masterGain);
                 }
-                if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
+                if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+                    this.ctx.resume().catch(() => {});
                 }
+            }
+
+            unlockOnMobile() {
+                this.init();
+                try {
+                    const buffer = this.ctx.createBuffer(1, 1, 22050);
+                    const source = this.ctx.createBufferSource();
+                    source.buffer = buffer;
+                    source.connect(this.ctx.destination);
+                    source.start(0);
+                } catch (e) {}
             }
 
             createRoomImpulse(duration, decay) {
@@ -1154,6 +1165,16 @@
 
         const audio = new SoundEngine();
 
+        // Desbloqueia o áudio no primeiro toque ou clique em celulares Android e iOS
+        ['touchstart', 'pointerdown', 'click'].forEach(evtName => {
+            window.addEventListener(evtName, () => audio.unlockOnMobile(), { once: true, passive: true });
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && audio.ctx && audio.ctx.state !== 'running') {
+                audio.ctx.resume().catch(() => {});
+            }
+        });
+
         /**
          * ============================================================================
          * 3. ESTADO GLOBAL DA APLICAÇÃO
@@ -1172,7 +1193,9 @@
             answered: false,
             isPlaying: false,
             playbackTimers: [],
-
+            activeStudent: null,
+            allStudents: [],
+            pendingDeleteStudentId: null,
             stats: {
                 correct: 0,
                 wrong: 0,
@@ -1185,16 +1208,12 @@
                     notes:     { correct: 0, total: 0 },
                     rhythm:    { correct: 0, total: 0 }
                 }
-            },
-
-            activeStudent: null,
-            allStudents: [],
-            pendingDeleteStudentId: null
+            }
         };
 
         /**
          * ============================================================================
-         * 4. TECLADO VIRTUAL INTERATIVO (C3 a B4)
+         * 4. CONSTRUÇÃO DO PIANO INTERATIVO (C3 a B4)
          * ============================================================================
          */
         function buildPiano() {
@@ -1218,9 +1237,9 @@
                 key.type = 'button';
                 key.dataset.midi = midi;
                 key.style.left = `${idx * whiteWidthPct}%`;
-                key.style.width = `calc(${whiteWidthPct}% - 2px)`;
-                key.className = 'piano-key-white absolute top-2 bottom-2 bg-slate-100 hover:bg-white rounded-b-lg border border-slate-300 flex flex-col justify-end items-center pb-2 text-[10px] font-mono font-bold text-slate-600 shadow cursor-pointer';
-                key.innerHTML = `<span>${NOTE_NAMES_CIFRA[midi % 12]}</span>`;
+                key.style.width = `${whiteWidthPct}%`;
+                key.className = 'piano-key-white absolute top-2 bottom-2 bg-slate-100 hover:bg-white border border-slate-400 rounded-b-lg flex flex-col justify-end items-center pb-2 text-[10px] font-mono font-bold text-slate-600 cursor-pointer';
+                key.innerHTML = `<span>${NOTE_NAMES_CIFRA[midi % 12]}${Math.floor(midi / 12) - 1}</span>`;
                 key.addEventListener('pointerdown', () => {
                     audio.playNote(midi, 0, 0.7, 0.55);
                     highlightPianoKeys([midi], 350);
